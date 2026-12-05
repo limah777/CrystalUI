@@ -43,6 +43,8 @@ namespace CrystalSetup
         [STAThread]
         static int Main(string[] args)
         {
+            var lang = args.FirstOrDefault(a => a.StartsWith("/lang=", StringComparison.OrdinalIgnoreCase));
+            if (lang != null) Pt = lang.Substring(6).StartsWith("pt", StringComparison.OrdinalIgnoreCase);
             bool uninstall = args.Any(a => a.Equals("/uninstall", StringComparison.OrdinalIgnoreCase));
             bool quiet = args.Any(a => a.Equals("/quiet", StringComparison.OrdinalIgnoreCase));
 
@@ -312,7 +314,7 @@ namespace CrystalSetup
             sp.Children.Add(Check(Setup.T("Open CrystalUI when setup finishes", "Abrir o CrystalUI ao terminar"), optLaunch, v => optLaunch = v));
             sp.Children.Add(new TextBlock
             {
-                Text = Setup.T("Installs to ", "Instala em ") + Setup.Dir + Setup.T(". No admin rights needed.", ". Não precisa de administrador."),
+                Text = Setup.T("Installs to ", "Instala em ") + @"%LOCALAPPDATA%\Programs\CrystalUI" + Setup.T(". No admin rights needed.", ". Não precisa de administrador."),
                 FontSize = 12, Foreground = new SolidColorBrush(Muted), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0),
             });
             Buttons(Button(Setup.T("Cancel", "Cancelar"), false, Close),

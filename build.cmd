@@ -22,6 +22,7 @@ set "FONTS=%ROOT%assets\fonts"
 set REFS=-r:"%FW%\mscorlib.dll" -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" -r:"%FW%\System.Xaml.dll" -r:"%FW%\Microsoft.CSharp.dll" -r:"%WPF%\PresentationCore.dll" -r:"%WPF%\PresentationFramework.dll" -r:"%WPF%\WindowsBase.dll"
 set FLAGS=-nologo -noconfig -nostdlib+ -target:winexe -platform:x64 -optimize+ -langversion:latest -nowarn:1701,1702 -win32manifest:"%ROOT%src\app.manifest" -win32icon:"%ICON%"
 
+if /i "%~1"=="setup" goto setup
 "%CSC%" %FLAGS% -out:"%ROOT%bin\CrystalUI.exe" ^
   -resource:"%FONTS%\Manrope-Bold.ttf",Manrope-Bold.ttf -resource:"%FONTS%\Manrope-SemiBold.ttf",Manrope-SemiBold.ttf ^
   %REFS% -r:"%FW%\System.Web.Extensions.dll" "%ROOT%src\*.cs"
@@ -29,6 +30,8 @@ if errorlevel 1 exit /b 1
 echo OK: bin\CrystalUI.exe
 
 if /i "%~1"=="app" exit /b 0
+
+:setup
 "%CSC%" %FLAGS% -out:"%ROOT%bin\CrystalUI-Setup.exe" ^
   -resource:"%ROOT%bin\CrystalUI.exe",CrystalUI.exe -resource:"%ROOT%assets\branding\crystalui-icon-1024.png",icon.png ^
   %REFS% "%ROOT%setup\*.cs"

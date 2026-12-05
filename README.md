@@ -27,6 +27,14 @@ CrystalUI hides the Windows taskbar and puts a floating dock in its place.
 
 Clicking an app that lives in the tray brings its window back instead of starting a second copy.
 
+<p align="center">
+  <img src="docs/screenshots/start.png" width="49%" alt="Start menu">
+  <img src="docs/screenshots/dock.png" width="49%" alt="Dock magnification">
+</p>
+<p align="center">
+  <img src="docs/screenshots/settings.png" width="70%" alt="Settings">
+</p>
+
 ## Install
 
 Grab `CrystalUI-Setup.exe` from the [latest release](https://github.com/limah777/CrystalUI/releases/latest) and run it.
@@ -62,6 +70,7 @@ You need the C# compiler from [Visual Studio Build Tools](https://visualstudio.m
 ```
 build.cmd        builds bin\CrystalUI.exe and bin\CrystalUI-Setup.exe
 build.cmd app    builds only the app
+build.cmd setup  builds only the installer (from the existing bin\CrystalUI.exe)
 ```
 
 The project layout:
