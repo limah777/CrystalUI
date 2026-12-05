@@ -25,7 +25,7 @@ CrystalUI hides the Windows taskbar and puts a floating dock in its place.
 - **The rest of Windows**, each one optional under Settings > Windows:
   - **Alt+Tab** with live previews of every window.
   - **Volume and brightness pop-up** in the same glass, instead of the Windows one.
-  - **Window borders**: the active window gets the accent color (Windows 11), with optional dark title bars.
+  - **Open out of the dock**: when an app opens or comes back from minimized, a glass frame grows from its dock icon into the window.
   - **Desktop widgets**: clock, what's playing, processor, memory, battery and disk, and the weather for a city you pick ([Open-Meteo](https://open-meteo.com), which only receives that city).
 - **Looks**: glass opacity, corner radius, three accent colors (ice, amber and mint), icon size, position (top or bottom) and more.
 - **Light**: written in C# on WPF and the .NET Framework 4.8 that already ships with Windows. No runtime to install, no Electron.
@@ -109,7 +109,7 @@ O CrystalUI esconde a barra de tarefas do Windows e coloca uma dock flutuante no
 - **Dock**: ícones grandes que crescem sob o cursor, com o nome do app e um ponto nos apps abertos.
 - **Menu Iniciar**: pesquisa, fixados, arquivos recentes, pastas e um resumo do PC.
 - **Barra**: bandeja, volume, rede, bateria e relógio.
-- **O resto do Windows** (opcional, em Configurações > Windows): Alt+Tab com prévia das janelas, aviso de volume e brilho de vidro, borda colorida na janela ativa e widgets na área de trabalho (relógio, música, PC e clima).
+- **O resto do Windows** (opcional, em Configurações > Windows): Alt+Tab com prévia das janelas, aviso de volume e brilho de vidro, apps que abrem saindo da dock e widgets na área de trabalho (relógio, música, PC e clima).
 - **Leve e personalizável**.
 
 **Instalação.** Baixe o `CrystalUI-Setup.exe` na [última versão](https://github.com/limah777/CrystalUI/releases/latest) e execute.
