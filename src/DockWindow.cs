@@ -780,6 +780,9 @@ namespace CrystalUI
                     ScheduleRefresh();
                     break;
                 case Native.HSHELL_WINDOWCREATED:
+                    if (l != IntPtr.Zero) LaunchZoom.WindowCreated(l);
+                    ScheduleRefresh();
+                    break;
                 case Native.HSHELL_WINDOWDESTROYED:
                 case Native.HSHELL_REDRAW:
                 case Native.HSHELL_WINDOWREPLACED:
@@ -966,7 +969,7 @@ namespace CrystalUI
             Flyout.CloseAll();
             var wins = g.Windows.Where(x => Native.IsWindow(x.Hwnd)).ToList();
             if (button == MouseButton.Right) { ShowAppMenu(b, wins); return; }
-            if (button == MouseButton.Middle) { if (LaunchGroup(g, false) && cfg.BounceOnLaunch) b.Bounce(); return; }
+            if (button == MouseButton.Middle) { if (Launch(b, false) && cfg.BounceOnLaunch) b.Bounce(); return; }
             if (button != MouseButton.Left) return;
 
             if (wins.Count == 0)
@@ -974,12 +977,15 @@ namespace CrystalUI
                 // app is in the tray: bring its window back instead of starting a 2nd copy
                 string exe = g.Pin != null ? g.Pin.Target : g.Exe;
                 if (exe != null && !IsPackaged(g) && WindowActions.PidsOf(exe).Count > 0 && WindowActions.BringUpProcess(exe)) return;
-                if (LaunchGroup(g, false) && cfg.BounceOnLaunch) b.Bounce();
+                if (Launch(b, false) && cfg.BounceOnLaunch) b.Bounce();
                 return;
             }
             if (wins.Count == 1)
             {
-                WindowActions.Toggle(wins[0].Hwnd, lastActive);
+                var h = wins[0].Hwnd;
+                bool minimized = Native.IsIconic(h);
+                WindowActions.Toggle(h, lastActive);
+                if (minimized) { string src; LaunchZoom.Restored(h, ScreenRect(b), IconOf(g, 64, out src)); }
                 ScheduleRefresh();
                 return;
             }
@@ -1014,7 +1020,7 @@ namespace CrystalUI
                 foreach (var w in wins) { var h = w.Hwnd; f.AddItem(w.Title, () => WindowActions.Focus(h), icon: icon); }
                 f.AddSeparator();
             }
-            f.AddItem(wins.Count > 0 ? Lang.T("Abrir nova janela", "Open new window") : Lang.T("Abrir", "Open"), () => { if (LaunchGroup(g, false) && cfg.BounceOnLaunch) b.Bounce(); }, glyph: "");
+            f.AddItem(wins.Count > 0 ? Lang.T("Abrir nova janela", "Open new window") : Lang.T("Abrir", "Open"), () => { if (Launch(b, false) && cfg.BounceOnLaunch) b.Bounce(); }, glyph: "");
             if (!IsPackaged(g)) f.AddItem(Lang.T("Executar como administrador", "Run as administrator"), () => LaunchGroup(g, true), glyph: "");
             if (g.Pin != null)
                 f.AddItem(Lang.T("Desafixar da barra", "Unpin from the bar"), () => { cfg.Pins.Remove(g.Pin); cfg.Save(); Refresh(); }, glyph: "");
@@ -1033,6 +1039,30 @@ namespace CrystalUI
         {
             bool packaged = IsPackaged(g);
             return new Pin { Name = g.Name, Path = packaged ? null : g.Exe, Target = packaged ? null : g.Exe, Aumid = g.Aumid };
+        }
+
+        public void DemoZoom()
+        {
+            var b = appsPanel.Children.OfType<AppButton>().FirstOrDefault(x => x.Group != null);
+            if (b == null) return;
+            string src;
+            LaunchZoom.Demo(ScreenRect(b), IconOf(b.Group, 64, out src));
+        }
+
+        // launches from a dock icon also grow out of it
+        bool Launch(AppButton b, bool admin)
+        {
+            var g = b.Group;
+            string src;
+            LaunchZoom.Expect(g.Pin, g.Exe, g.Aumid, ScreenRect(b), IconOf(g, 64, out src));
+            return LaunchGroup(g, admin);
+        }
+
+        static Rect ScreenRect(FrameworkElement el)
+        {
+            var a = el.PointToScreen(new Point(0, 0));
+            var b = el.PointToScreen(new Point(el.ActualWidth, el.ActualHeight));
+            return new Rect(a, b);
         }
 
         bool LaunchGroup(AppGroup g, bool admin)

@@ -63,8 +63,7 @@ namespace CrystalUI
         // the rest of Windows
         public bool AltTab { get; set; }
         public bool VolumeOsd { get; set; }
-        public bool WindowFrames { get; set; }
-        public bool DarkCaptions { get; set; }
+        public bool LaunchZoom { get; set; }
         public bool Widgets { get; set; }
         public string WidgetSide { get; set; }     // right | left
         public bool WidgetClock { get; set; }
@@ -91,7 +90,7 @@ namespace CrystalUI
             CustomStart = true;
             WinKeyStart = true;
             Language = "auto";
-            AltTab = VolumeOsd = WindowFrames = true;
+            AltTab = VolumeOsd = LaunchZoom = true;
             Widgets = WidgetClock = WidgetMedia = WidgetSystem = WidgetWeather = true;
             WidgetSide = "right";
             ResetLook();

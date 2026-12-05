@@ -150,7 +150,7 @@ namespace CrystalUI
             if (!string.IsNullOrEmpty(demo))
             {
                 var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-                t.Tick += (s, a) => { t.Stop(); if (demo == "switcher") Switcher.Demo(); else if (demo == "volume") Osd.Demo(); };
+                t.Tick += (s, a) => { t.Stop(); if (demo == "switcher") Switcher.Demo(); else if (demo == "volume") Osd.Demo(); else if (demo == "zoom") Dock.DemoZoom(); };
                 t.Start();
             }
             Dispatcher.BeginInvoke(new Action(() => AppCatalog.Refresh(Dispatcher)), DispatcherPriority.ApplicationIdle);
@@ -210,12 +210,11 @@ namespace CrystalUI
             ApplySystem();
         }
 
-        // Alt+Tab, volume pop-up, window borders, widgets
+        // Alt+Tab, volume pop-up, widgets
         static void ApplySystem()
         {
             Try("keys", () => SystemKeys.Apply(Config));
             Try("osd", () => Osd.Apply(Config));
-            Try("frames", () => WindowFrames.Apply(Config));
             Try("widgets", () => DesktopWidgets.Apply(Config));
         }
 
@@ -245,7 +244,6 @@ namespace CrystalUI
             try { WinKeyHook.Enable(false); } catch { }
             try { SystemKeys.Stop(); } catch { }
             try { Osd.Stop(); } catch { }
-            try { WindowFrames.Stop(); } catch { }
             try { DesktopWidgets.Stop(); } catch { }
             try { if (saveTimer != null && saveTimer.IsEnabled) Config.Save(); } catch { }
             try { if (Dock != null) Dock.RemoveAppBar(); } catch { }

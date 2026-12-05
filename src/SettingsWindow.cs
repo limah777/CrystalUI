@@ -470,15 +470,10 @@ namespace CrystalUI
                 cfg.VolumeOsd, v => cfg.VolumeOsd = v);
 
             g = Group(p, Lang.T("Janelas", "Windows"));
-            bool w11 = WindowFrames.Supported;
-            Toggle(g, Lang.T("Borda colorida na janela ativa", "Accent border on the active window"),
-                w11 ? Lang.T("A janela em uso ganha a cor de destaque; as outras, uma borda discreta.", "The window in use gets the accent color; the others a quiet border.")
-                    : Lang.T("Precisa do Windows 11.", "Needs Windows 11."),
-                cfg.WindowFrames, v => cfg.WindowFrames = v, true, w11);
-            Toggle(g, Lang.T("Barras de título escuras", "Dark title bars"),
-                Lang.T("Vale para apps que usam a barra de título do Windows. Apps com barra própria, como navegadores, ficam como estão.",
-                    "For apps that use the Windows title bar. Apps with their own, like browsers, stay as they are."),
-                cfg.DarkCaptions, v => cfg.DarkCaptions = v, false, w11 && cfg.WindowFrames);
+            Toggle(g, Lang.T("Abrir saindo da dock", "Open out of the dock"),
+                Lang.T("Quando um app abre ou volta de minimizado, um quadro de vidro cresce do ícone na dock até a janela.",
+                    "When an app opens or comes back from minimized, a glass frame grows from its dock icon into the window."),
+                cfg.LaunchZoom, v => cfg.LaunchZoom = v);
 
             g = Group(p, Lang.T("Widgets na área de trabalho", "Desktop widgets"));
             Toggle(g, Lang.T("Mostrar widgets", "Show widgets"),
