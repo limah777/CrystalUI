@@ -60,6 +60,21 @@ namespace CrystalUI
         public bool WinKeyStart { get; set; }      // ... and so does the Windows key
         public List<Pin> StartPins { get; set; }   // null = not set up yet (seeded from the taskbar pins)
 
+        // the rest of Windows
+        public bool AltTab { get; set; }
+        public bool VolumeOsd { get; set; }
+        public bool WindowFrames { get; set; }
+        public bool DarkCaptions { get; set; }
+        public bool Widgets { get; set; }
+        public string WidgetSide { get; set; }     // right | left
+        public bool WidgetClock { get; set; }
+        public bool WidgetMedia { get; set; }
+        public bool WidgetSystem { get; set; }
+        public bool WidgetWeather { get; set; }
+        public string WeatherPlace { get; set; }
+        public double WeatherLat { get; set; }
+        public double WeatherLon { get; set; }
+
         // system
         public bool HideTaskbar { get; set; }
         public bool ReserveSpace { get; set; }
@@ -76,6 +91,9 @@ namespace CrystalUI
             CustomStart = true;
             WinKeyStart = true;
             Language = "auto";
+            AltTab = VolumeOsd = WindowFrames = true;
+            Widgets = WidgetClock = WidgetMedia = WidgetSystem = WidgetWeather = true;
+            WidgetSide = "right";
             ResetLook();
             ShowSearch = ShowTray = ShowNetwork = ShowVolume = ShowBattery = ShowClock = ShowDate = true;
         }
@@ -132,6 +150,7 @@ namespace CrystalUI
             if (Position != "top") Position = "bottom";
             if (AutoHide != "maximized" && AutoHide != "always") AutoHide = "never";
             if (AppsAlign != "left") AppsAlign = "center";
+            if (WidgetSide != "left") WidgetSide = "right";
             Opacity = Clamp(Opacity == 0 ? 60 : Opacity, 30, 100);
             CornerRadius = Clamp(CornerRadius, 0, 32);
             IconSize = Clamp(IconSize == 0 ? 44 : IconSize, 20, 72);

@@ -98,6 +98,7 @@ namespace CrystalUI
             NavItem(nav, "general", "", Lang.T("Geral", "General"));
             NavItem(nav, "look", "", Lang.T("Aparência", "Appearance"));
             NavItem(nav, "behavior", "", Lang.T("Comportamento", "Behavior"));
+            NavItem(nav, "system", "\uE770", "Windows");
             NavItem(nav, "shortcuts", "", Lang.T("Atalhos", "Shortcuts"));
             NavItem(nav, "integrations", "", Lang.T("Integrações", "Integrations"));
             NavItem(nav, "advanced", "", Lang.T("Avançado", "Advanced"));
@@ -121,6 +122,7 @@ namespace CrystalUI
                 case "look": PageLook(body); break;
                 case "behavior": PageBehavior(body); break;
                 case "shortcuts": PageShortcuts(body); break;
+                case "system": PageSystem(body); break;
                 case "integrations": PageIntegrations(body); break;
                 case "advanced": PageAdvanced(body); break;
                 case "about": PageAbout(body); break;
@@ -136,8 +138,8 @@ namespace CrystalUI
         }
 
         // Deep links: CrystalUI.exe --settings <page>  (ids or Portuguese names)
-        static readonly string[] Pages = { "general", "look", "behavior", "shortcuts", "integrations", "advanced", "about" };
-        static readonly string[] PageNames = { "geral", "aparencia", "comportamento", "atalhos", "integracoes", "avancado", "sobre" };
+        static readonly string[] Pages = { "general", "look", "behavior", "shortcuts", "integrations", "advanced", "about", "system" };
+        static readonly string[] PageNames = { "geral", "aparencia", "comportamento", "atalhos", "integracoes", "avancado", "sobre", "windows" };
 
         public static int PageIndex(string name)
         {
@@ -448,6 +450,99 @@ namespace CrystalUI
             Row(g, Lang.T("Menu avançado do Windows", "Windows power user menu"), null, Hint(Lang.T("Clique direito no logo", "Right-click the logo")));
             Row(g, Lang.T("Calendário e notificações", "Calendar and notifications"), null, Hint(Lang.T("Clique no relógio", "Click the clock")));
             Row(g, Lang.T("Menu do CrystalUI", "CrystalUI menu"), null, Hint(Lang.T("Clique direito na barra", "Right-click the bar")));
+        }
+
+        void PageSystem(Panel p)
+        {
+            Header(p, "Windows", Lang.T("O que o CrystalUI redesenha além da barra. Tudo volta ao normal quando você desliga a opção ou fecha o app.",
+                "What CrystalUI restyles beyond the bar. Everything goes back to normal when you turn an option off or quit."));
+
+            var g = Group(p, "Alt+Tab");
+            Toggle(g, Lang.T("Alt+Tab do CrystalUI", "CrystalUI Alt+Tab"),
+                Lang.T("Troca o seletor de janelas por um de vidro, com prévia ao vivo de cada janela. Shift volta, Esc cancela.",
+                    "Swaps the window switcher for a glass one with a live preview of each window. Shift goes back, Esc cancels."),
+                cfg.AltTab, v => cfg.AltTab = v);
+
+            g = Group(p, Lang.T("Volume e brilho", "Volume and brightness"));
+            Toggle(g, Lang.T("Aviso de volume e brilho", "Volume and brightness pop-up"),
+                Lang.T("As teclas de volume mostram um aviso de vidro no lugar do Windows. O brilho aparece quando a tela avisa que mudou.",
+                    "The volume keys show a glass pop-up instead of the Windows one. Brightness shows when the screen reports a change."),
+                cfg.VolumeOsd, v => cfg.VolumeOsd = v);
+
+            g = Group(p, Lang.T("Janelas", "Windows"));
+            bool w11 = WindowFrames.Supported;
+            Toggle(g, Lang.T("Borda colorida na janela ativa", "Accent border on the active window"),
+                w11 ? Lang.T("A janela em uso ganha a cor de destaque; as outras, uma borda discreta.", "The window in use gets the accent color; the others a quiet border.")
+                    : Lang.T("Precisa do Windows 11.", "Needs Windows 11."),
+                cfg.WindowFrames, v => cfg.WindowFrames = v, true, w11);
+            Toggle(g, Lang.T("Barras de título escuras", "Dark title bars"),
+                Lang.T("Vale para apps que usam a barra de título do Windows. Apps com barra própria, como navegadores, ficam como estão.",
+                    "For apps that use the Windows title bar. Apps with their own, like browsers, stay as they are."),
+                cfg.DarkCaptions, v => cfg.DarkCaptions = v, false, w11 && cfg.WindowFrames);
+
+            g = Group(p, Lang.T("Widgets na área de trabalho", "Desktop widgets"));
+            Toggle(g, Lang.T("Mostrar widgets", "Show widgets"),
+                Lang.T("Cartões de vidro sobre o papel de parede, sempre atrás das janelas.", "Glass cards on the wallpaper, always behind your windows."),
+                cfg.Widgets, v => cfg.Widgets = v, true);
+            if (!cfg.Widgets) return;
+            Choice(g, Lang.T("Lado da tela", "Side of the screen"), null, cfg.WidgetSide, v => cfg.WidgetSide = v, false,
+                "left", Lang.T("Esquerda", "Left"), "right", Lang.T("Direita", "Right"));
+            Toggle(g, Lang.T("Relógio", "Clock"), null, cfg.WidgetClock, v => cfg.WidgetClock = v);
+            Toggle(g, Lang.T("Tocando agora", "Now playing"),
+                Lang.T("A música ou o vídeo que aparece nos controles de mídia do Windows.", "The music or video shown in the Windows media controls."),
+                cfg.WidgetMedia, v => cfg.WidgetMedia = v);
+            Toggle(g, Lang.T("Este computador", "This PC"), Lang.T("Processador, memória, bateria e disco.", "Processor, memory, battery and disk."),
+                cfg.WidgetSystem, v => cfg.WidgetSystem = v);
+            Toggle(g, Lang.T("Clima", "Weather"),
+                Lang.T("Da Open-Meteo. Só a cidade que você escolher é enviada.", "From Open-Meteo. Only the city you pick is sent."),
+                cfg.WidgetWeather, v => cfg.WidgetWeather = v, true);
+            if (cfg.WidgetWeather)
+                Row(g, Lang.T("Cidade", "City"), cfg.WeatherPlace ?? Lang.T("Nenhuma ainda.", "None yet."), CityBox());
+        }
+
+        UIElement CityBox()
+        {
+            var box = new TextBox
+            {
+                Width = 190,
+                Height = 32,
+                Padding = new Thickness(8, 0, 8, 0),
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Background = Theme.Solid(Tokens.BgBase),
+                Foreground = Theme.Text,
+                CaretBrush = Theme.Text,
+                BorderBrush = Theme.Solid(Tokens.BorderActive),
+                FontSize = Tokens.TypeBody,
+            };
+            Action find = () =>
+            {
+                var city = box.Text;
+                if (string.IsNullOrWhiteSpace(city)) return;
+                box.IsEnabled = false;
+                Weather.Find(city, Dispatcher, (place, lat, lon) =>
+                {
+                    box.IsEnabled = true;
+                    if (place == null)
+                    {
+                        box.Text = Lang.T("Não achei essa cidade", "City not found");
+                        box.SelectAll();
+                        box.Focus();
+                        return;
+                    }
+                    cfg.WeatherPlace = place;
+                    cfg.WeatherLat = lat;
+                    cfg.WeatherLon = lon;
+                    Weather.Forget();
+                    Changed(true);
+                });
+            };
+            box.KeyDown += (s, e) => { if (e.Key == Key.Enter) { e.Handled = true; find(); } };
+            var sp = new StackPanel { Orientation = Orientation.Horizontal };
+            sp.Children.Add(box);
+            var b = new TextButton(Lang.T("Buscar", "Search"), find);
+            b.Margin = new Thickness(8, 0, 0, 0);
+            sp.Children.Add(b);
+            return sp;
         }
 
         void PageIntegrations(Panel p)

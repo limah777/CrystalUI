@@ -145,6 +145,14 @@ namespace CrystalUI
             Dock = new DockWindow(Config, Audio);
             Dock.Show();
             StartMenu.ApplyConfig(Config);
+            Dispatcher.BeginInvoke(new Action(ApplySystem), DispatcherPriority.ApplicationIdle);
+            var demo = Environment.GetEnvironmentVariable("CRYSTALUI_DEMO");
+            if (!string.IsNullOrEmpty(demo))
+            {
+                var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+                t.Tick += (s, a) => { t.Stop(); if (demo == "switcher") Switcher.Demo(); else if (demo == "volume") Osd.Demo(); };
+                t.Start();
+            }
             Dispatcher.BeginInvoke(new Action(() => AppCatalog.Refresh(Dispatcher)), DispatcherPriority.ApplicationIdle);
 
             if (!Config.SetupDone)
@@ -199,6 +207,22 @@ namespace CrystalUI
             }
             else Dock.ApplyConfig();
             StartMenu.ApplyConfig(Config);
+            ApplySystem();
+        }
+
+        // Alt+Tab, volume pop-up, window borders, widgets
+        static void ApplySystem()
+        {
+            Try("keys", () => SystemKeys.Apply(Config));
+            Try("osd", () => Osd.Apply(Config));
+            Try("frames", () => WindowFrames.Apply(Config));
+            Try("widgets", () => DesktopWidgets.Apply(Config));
+        }
+
+        static void Try(string what, Action a)
+        {
+            try { a(); }
+            catch (Exception ex) { Log.Write(what + ": " + ex); }
         }
 
         public static void SetHideTaskbar(bool hide)
@@ -219,6 +243,10 @@ namespace CrystalUI
         {
             if (Interlocked.Exchange(ref cleaned, 1) == 1) return;
             try { WinKeyHook.Enable(false); } catch { }
+            try { SystemKeys.Stop(); } catch { }
+            try { Osd.Stop(); } catch { }
+            try { WindowFrames.Stop(); } catch { }
+            try { DesktopWidgets.Stop(); } catch { }
             try { if (saveTimer != null && saveTimer.IsEnabled) Config.Save(); } catch { }
             try { if (Dock != null) Dock.RemoveAppBar(); } catch { }
             TaskbarControl.Restore();

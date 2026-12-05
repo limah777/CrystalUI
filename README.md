@@ -22,6 +22,11 @@ CrystalUI hides the Windows taskbar and puts a floating dock in its place.
 - **Dock**: big icons that magnify under the cursor, the app name above it, and a dot under running apps. There's a compact bar style too, if you prefer something closer to the Windows taskbar.
 - **Start menu**: a greeting, search across apps and recent files, pinned apps, recent files, quick folders and a small overview of your PC (disk, memory, battery, uptime). The Windows key opens it. The real Start menu is still one click away in the power menu.
 - **Everything you need from a taskbar**: pinning and drag to reorder, background (tray) apps, volume, network, battery, clock and date, auto-hide, and full-screen detection.
+- **The rest of Windows**, each one optional under Settings > Windows:
+  - **Alt+Tab** with live previews of every window.
+  - **Volume and brightness pop-up** in the same glass, instead of the Windows one.
+  - **Window borders**: the active window gets the accent color (Windows 11), with optional dark title bars.
+  - **Desktop widgets**: clock, what's playing, processor, memory, battery and disk, and the weather for a city you pick ([Open-Meteo](https://open-meteo.com), which only receives that city).
 - **Looks**: glass opacity, corner radius, three accent colors (ice, amber and mint), icon size, position (top or bottom) and more.
 - **Light**: written in C# on WPF and the .NET Framework 4.8 that already ships with Windows. No runtime to install, no Electron.
 
@@ -57,7 +62,7 @@ Yes. CrystalUI saves the taskbar state before touching it and gives it back:
 ## Command line
 
 ```
-CrystalUI.exe --settings <page>   general, look, behavior, shortcuts, integrations, advanced, about
+CrystalUI.exe --settings <page>   general, look, behavior, windows, shortcuts, integrations, advanced, about
 CrystalUI.exe --start             toggle the Start menu
 CrystalUI.exe --restore           give the Windows taskbar back
 CrystalUI.exe --export-brand dir  regenerate the icon set
@@ -87,6 +92,8 @@ The project layout:
 ## Notes
 
 - The interface comes in English and Brazilian Portuguese. It follows the Windows display language, and you can pick one under Settings > General.
+- Everything under Settings > Windows is done from inside the app: no system files or themes are touched, and it all goes back to normal when you turn it off or quit.
+- The volume keys are handled by CrystalUI, so the Windows volume flyout doesn't show. Brightness keys are handled by the laptop itself, so on some laptops the Windows brightness pop-up still shows next to CrystalUI's.
 - With the compact bar and blur turned on, Windows only rounds the bar's corners up to 8 px. The dock style draws its own glass, so any radius works there.
 
 ## License
@@ -102,6 +109,7 @@ O CrystalUI esconde a barra de tarefas do Windows e coloca uma dock flutuante no
 - **Dock**: ícones grandes que crescem sob o cursor, com o nome do app e um ponto nos apps abertos.
 - **Menu Iniciar**: pesquisa, fixados, arquivos recentes, pastas e um resumo do PC.
 - **Barra**: bandeja, volume, rede, bateria e relógio.
+- **O resto do Windows** (opcional, em Configurações > Windows): Alt+Tab com prévia das janelas, aviso de volume e brilho de vidro, borda colorida na janela ativa e widgets na área de trabalho (relógio, música, PC e clima).
 - **Leve e personalizável**.
 
 **Instalação.** Baixe o `CrystalUI-Setup.exe` na [última versão](https://github.com/limah777/CrystalUI/releases/latest) e execute.

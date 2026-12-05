@@ -25,7 +25,8 @@ set FLAGS=-nologo -noconfig -nostdlib+ -target:winexe -platform:x64 -optimize+ -
 if /i "%~1"=="setup" goto setup
 "%CSC%" %FLAGS% -out:"%ROOT%bin\CrystalUI.exe" ^
   -resource:"%FONTS%\Manrope-Bold.ttf",Manrope-Bold.ttf -resource:"%FONTS%\Manrope-SemiBold.ttf",Manrope-SemiBold.ttf ^
-  %REFS% -r:"%FW%\System.Web.Extensions.dll" "%ROOT%src\*.cs"
+  %REFS% -r:"%FW%\System.Web.Extensions.dll" -r:"%FW%\System.Management.dll" -r:"%FW%\System.Runtime.dll" ^
+  -r:"%WINDIR%\System32\WinMetadata\Windows.Foundation.winmd" -r:"%WINDIR%\System32\WinMetadata\Windows.Media.winmd" "%ROOT%src\*.cs"
 if errorlevel 1 exit /b 1
 echo OK: bin\CrystalUI.exe
 
