@@ -13,6 +13,14 @@ namespace CrystalUI
 {
     internal static class Shell
     {
+        // pins we create ourselves get their name from the current language, not from the config
+        public static string NameOf(Pin p)
+        {
+            if (string.Equals(p.Aumid, "Microsoft.Windows.Explorer", StringComparison.OrdinalIgnoreCase)) return Lang.T("Explorador de Arquivos", "File Explorer");
+            if (p.Aumid != null && p.Aumid.StartsWith("windows.immersivecontrolpanel_", StringComparison.OrdinalIgnoreCase)) return Lang.T("Configurações", "Settings");
+            return p.Name;
+        }
+
         // shortcuts
         [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class ShellLinkCo { }
 
@@ -110,7 +118,7 @@ namespace CrystalUI
             if (!list.Exists(IsExplorer))
             {
                 var exp = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
-                list.Insert(0, new Pin { Name = "Explorador de Arquivos", Path = exp, Target = exp, Aumid = "Microsoft.Windows.Explorer" });
+                list.Insert(0, new Pin { Name = Lang.T("Explorador de Arquivos", "File Explorer"), Path = exp, Target = exp, Aumid = "Microsoft.Windows.Explorer" });
             }
             return list;
         }

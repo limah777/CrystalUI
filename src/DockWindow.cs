@@ -224,7 +224,7 @@ namespace CrystalUI
             // left: launcher (crystal C) + search
             leftPanel = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(pad, 0, 0, 0), RenderTransform = leftShift };
             UIElement logo = Layered ? (UIElement)Brand.Symbol(Math.Round(IconSize * 0.98), Theme.AccentColor, true) : Brand.Symbol(Math.Round(IconSize * 0.95), Theme.AccentColor);
-            var startBtn = new DockButton(logo, Layered ? Btn : ctl, Layered ? H : ctl) { ToolTip = Theme.MakeToolTip("Iniciar"), Plain = Layered };
+            var startBtn = new DockButton(logo, Layered ? Btn : ctl, Layered ? H : ctl) { ToolTip = Theme.MakeToolTip(Lang.T("Iniciar", "Start")), Plain = Layered };
             if (Layered) startBtn.Margin = new Thickness(0);
             startBtn.Clicked += b =>
             {
@@ -232,7 +232,7 @@ namespace CrystalUI
                 else if (b == MouseButton.Right) Native.SendKeys(Native.VK_LWIN, (ushort)'X');
             };
             leftPanel.Children.Add(startBtn);
-            searchBtn = new DockButton(Theme.Glyph("", ctlIcon, Theme.Muted), ctl, ctl) { ToolTip = Theme.MakeToolTip("Pesquisar") };
+            searchBtn = new DockButton(Theme.Glyph("", ctlIcon, Theme.Muted), ctl, ctl) { ToolTip = Theme.MakeToolTip(Lang.T("Pesquisar", "Search")) };
             searchBtn.Clicked += b => { if (b == MouseButton.Left) Native.SendKeys(Native.VK_LWIN, (ushort)'S'); };
             searchBtn.Visibility = Vis(cfg.ShowSearch);
             leftPanel.Children.Add(searchBtn);
@@ -256,7 +256,7 @@ namespace CrystalUI
             double small = Layered ? Math.Round(ctl * 0.86) : Math.Round(Btn * 0.8);
             double glyph = Layered ? ctlIcon : Math.Round(IconSize * 0.6);
 
-            trayBtn = new DockButton(Theme.Glyph("", glyph * 0.75, Theme.Muted), small, ctl) { ToolTip = Theme.MakeToolTip("Aplicativos em segundo plano") };
+            trayBtn = new DockButton(Theme.Glyph("", glyph * 0.75, Theme.Muted), small, ctl) { ToolTip = Theme.MakeToolTip(Lang.T("Aplicativos em segundo plano", "Background apps")) };
             trayBtn.Clicked += b => { if (b == MouseButton.Left) ShowTray(); };
             trayBtn.Visibility = Vis(cfg.ShowTray);
             rightPanel.Children.Add(trayBtn);
@@ -1014,16 +1014,16 @@ namespace CrystalUI
                 foreach (var w in wins) { var h = w.Hwnd; f.AddItem(w.Title, () => WindowActions.Focus(h), icon: icon); }
                 f.AddSeparator();
             }
-            f.AddItem(wins.Count > 0 ? "Abrir nova janela" : "Abrir", () => { if (LaunchGroup(g, false) && cfg.BounceOnLaunch) b.Bounce(); }, glyph: "");
-            if (!IsPackaged(g)) f.AddItem("Executar como administrador", () => LaunchGroup(g, true), glyph: "");
+            f.AddItem(wins.Count > 0 ? Lang.T("Abrir nova janela", "Open new window") : Lang.T("Abrir", "Open"), () => { if (LaunchGroup(g, false) && cfg.BounceOnLaunch) b.Bounce(); }, glyph: "");
+            if (!IsPackaged(g)) f.AddItem(Lang.T("Executar como administrador", "Run as administrator"), () => LaunchGroup(g, true), glyph: "");
             if (g.Pin != null)
-                f.AddItem("Desafixar da barra", () => { cfg.Pins.Remove(g.Pin); cfg.Save(); Refresh(); }, glyph: "");
+                f.AddItem(Lang.T("Desafixar da barra", "Unpin from the bar"), () => { cfg.Pins.Remove(g.Pin); cfg.Save(); Refresh(); }, glyph: "");
             else
-                f.AddItem("Fixar na barra", () => { cfg.Pins.Add(PinFromGroup(g)); cfg.Save(); Refresh(); }, glyph: "");
+                f.AddItem(Lang.T("Fixar na barra", "Pin to the bar"), () => { cfg.Pins.Add(PinFromGroup(g)); cfg.Save(); Refresh(); }, glyph: "");
             if (wins.Count > 0)
             {
                 f.AddSeparator();
-                f.AddItem(wins.Count == 1 ? "Fechar janela" : "Fechar todas as janelas (" + wins.Count + ")",
+                f.AddItem(wins.Count == 1 ? Lang.T("Fechar janela", "Close window") : Lang.T("Fechar todas as janelas", "Close all windows") + " (" + wins.Count + ")",
                           () => { foreach (var w in wins) WindowActions.Close(w.Hwnd); }, glyph: "");
             }
             f.Show();
@@ -1044,9 +1044,9 @@ namespace CrystalUI
         void ShowTray()
         {
             var f = new Flyout(trayBtn, 270);
-            f.AddHeader("Aplicativos em segundo plano");
+            f.AddHeader(Lang.T("Aplicativos em segundo plano", "Background apps"));
             var apps = Tray.RunningApps();
-            if (apps.Count == 0) f.AddHeader("Nenhum aplicativo na bandeja agora.");
+            if (apps.Count == 0) f.AddHeader(Lang.T("Nenhum aplicativo na bandeja agora.", "Nothing in the tray right now."));
             foreach (var a in apps)
             {
                 var app = a;
@@ -1055,7 +1055,7 @@ namespace CrystalUI
             }
             f.AddSeparator();
             if (TaskbarControl.IsHidden)
-                f.AddItem("Ícones da bandeja do Windows…", PeekNativeTray, glyph: "");
+                f.AddItem(Lang.T("Ícones da bandeja do Windows…", "Windows tray icons…"), PeekNativeTray, glyph: "");
             f.Show();
         }
 
@@ -1063,9 +1063,9 @@ namespace CrystalUI
         {
             var f = new Flyout(trayBtn, 230);
             f.AddHeader(app.Name);
-            f.AddItem("Abrir", () => WindowActions.BringUpProcess(app.Exe), glyph: "");
-            f.AddItem("Fechar", () => WindowActions.CloseProcessWindows(app.Exe), glyph: "");
-            f.AddItem("Forçar encerramento", () => WindowActions.KillProcess(app.Exe), glyph: "");
+            f.AddItem(Lang.T("Abrir", "Open"), () => WindowActions.BringUpProcess(app.Exe), glyph: "");
+            f.AddItem(Lang.T("Fechar", "Close"), () => WindowActions.CloseProcessWindows(app.Exe), glyph: "");
+            f.AddItem(Lang.T("Forçar encerramento", "Force quit"), () => WindowActions.KillProcess(app.Exe), glyph: "");
             f.Show();
         }
 
@@ -1100,11 +1100,11 @@ namespace CrystalUI
         // Volume / network / battery / clock
         void UpdateVolume()
         {
-            if (!audio.Available) { volumeGlyph.Text = ""; volumeTip.Content = "Sem dispositivo de áudio"; return; }
+            if (!audio.Available) { volumeGlyph.Text = ""; volumeTip.Content = Lang.T("Sem dispositivo de áudio", "No audio device"); return; }
             float v = audio.Volume;
             bool m = audio.Muted;
             volumeGlyph.Text = m ? "" : v <= 0.001 ? "" : v < 0.34 ? "" : v < 0.67 ? "" : "";
-            volumeTip.Content = m ? "Volume: mudo" : "Volume: " + Math.Round(v * 100) + "%";
+            volumeTip.Content = m ? Lang.T("Volume: mudo", "Volume: muted") : "Volume: " + Math.Round(v * 100) + "%";
         }
 
         void ShowVolume()
@@ -1134,14 +1134,14 @@ namespace CrystalUI
             row.Children.Add(pct);
             f.AddElement(row);
             f.AddSeparator();
-            f.AddItem("Mixer de volume", () => Shell.Run("ms-settings:apps-volume"), glyph: "");
-            f.AddItem("Configurações de som", () => Shell.Run("ms-settings:sound"), glyph: "");
+            f.AddItem(Lang.T("Mixer de volume", "Volume mixer"), () => Shell.Run("ms-settings:apps-volume"), glyph: "");
+            f.AddItem(Lang.T("Configurações de som", "Sound settings"), () => Shell.Run("ms-settings:sound"), glyph: "");
             f.Show();
         }
 
         void UpdateNetwork()
         {
-            string glyph = "", tip = "Sem conexão";
+            string glyph = "", tip = Lang.T("Sem conexão", "Not connected");
             bool connected = false;
             try
             {
@@ -1176,7 +1176,7 @@ namespace CrystalUI
             bool charging = s.ACLineStatus == 1;
             int level = Math.Min(10, s.BatteryLifePercent / 10);
             batteryGlyph.Text = ((char)((charging ? 0xEBAB : 0xEBA0) + level)).ToString();
-            batteryTip.Content = "Bateria: " + s.BatteryLifePercent + "%" + (charging ? " (carregando)" : "");
+            batteryTip.Content = Lang.T("Bateria: ", "Battery: ") + s.BatteryLifePercent + "%" + (charging ? Lang.T(" (carregando)", " (charging)") : "");
         }
 
         void UpdateClock()
@@ -1195,13 +1195,13 @@ namespace CrystalUI
         void ShowDockMenu(UIElement anchor)
         {
             var f = new Flyout(anchor, 250);
-            f.AddItem("Configurações do CrystalUI", App.ShowSettings, glyph: "", bold: true);
+            f.AddItem(Lang.T("Configurações do CrystalUI", "CrystalUI settings"), App.ShowSettings, glyph: "", bold: true);
             f.AddSeparator();
-            f.AddItem("Gerenciador de Tarefas", () => Shell.Run("taskmgr.exe"), glyph: "");
-            f.AddItem("Mostrar área de trabalho", () => Native.SendKeys(Native.VK_LWIN, (ushort)'D'), glyph: "");
+            f.AddItem(Lang.T("Gerenciador de Tarefas", "Task Manager"), () => Shell.Run("taskmgr.exe"), glyph: "");
+            f.AddItem(Lang.T("Mostrar área de trabalho", "Show desktop"), () => Native.SendKeys(Native.VK_LWIN, (ushort)'D'), glyph: "");
             f.AddSeparator();
-            f.AddItem("Reiniciar o CrystalUI", App.Restart, glyph: "");
-            f.AddItem("Sair (volta a barra do Windows)", App.Quit, glyph: "");
+            f.AddItem(Lang.T("Reiniciar o CrystalUI", "Restart CrystalUI"), App.Restart, glyph: "");
+            f.AddItem(Lang.T("Sair (volta a barra do Windows)", "Quit (brings back the Windows taskbar)"), App.Quit, glyph: "");
             f.Show();
         }
 

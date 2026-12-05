@@ -119,7 +119,7 @@ namespace CrystalUI
             var used = new HashSet<WinInfo>();
             foreach (var pin in pins)
             {
-                var g = new AppGroup { Key = "pin:" + KeyOf(pin), Pin = pin, Exe = pin.Target, Aumid = pin.Aumid, Name = pin.Name };
+                var g = new AppGroup { Key = "pin:" + KeyOf(pin), Pin = pin, Exe = pin.Target, Aumid = pin.Aumid, Name = Shell.NameOf(pin) };
                 foreach (var w in windows)
                     if (!used.Contains(w) && Matches(pin, w)) { g.Windows.Add(w); used.Add(w); }
                 result.Add(g);

@@ -21,7 +21,6 @@ namespace CrystalUI
         public SettingsWindow(Config config)
         {
             cfg = config;
-            Title = "CrystalUI — Configurações";
             Width = 1000;
             Height = 700;
             MinWidth = 820;
@@ -74,6 +73,7 @@ namespace CrystalUI
         {
             double offset = scroller != null ? scroller.VerticalOffset : 0;
 
+            Title = "CrystalUI — " + Lang.T("Configurações", "Settings");
             root = new Grid { Margin = new Thickness(WindowState == WindowState.Maximized ? 7 : 0) };
             root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(252) });
             root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1) });
@@ -89,19 +89,19 @@ namespace CrystalUI
             DockPanel.SetDock(brand, Dock.Top);
             navRoot.Children.Add(brand);
 
-            var version = Theme.Label("Versão " + AppVersion, Tokens.TypeCaption - 1, Theme.Faint);
+            var version = Theme.Label(Lang.T("Versão ", "Version ") + AppVersion, Tokens.TypeCaption - 1, Theme.Faint);
             version.Margin = new Thickness(26, 0, 0, 18);
             DockPanel.SetDock(version, Dock.Bottom);
             navRoot.Children.Add(version);
 
             var nav = new StackPanel { Margin = new Thickness(12, 0, 12, 0) };
-            NavItem(nav, "general", "", "Geral");
-            NavItem(nav, "look", "", "Aparência");
-            NavItem(nav, "behavior", "", "Comportamento");
-            NavItem(nav, "shortcuts", "", "Atalhos");
-            NavItem(nav, "integrations", "", "Integrações");
-            NavItem(nav, "advanced", "", "Avançado");
-            NavItem(nav, "about", "", "Sobre");
+            NavItem(nav, "general", "", Lang.T("Geral", "General"));
+            NavItem(nav, "look", "", Lang.T("Aparência", "Appearance"));
+            NavItem(nav, "behavior", "", Lang.T("Comportamento", "Behavior"));
+            NavItem(nav, "shortcuts", "", Lang.T("Atalhos", "Shortcuts"));
+            NavItem(nav, "integrations", "", Lang.T("Integrações", "Integrations"));
+            NavItem(nav, "advanced", "", Lang.T("Avançado", "Advanced"));
+            NavItem(nav, "about", "", Lang.T("Sobre", "About"));
             navRoot.Children.Add(nav);
             root.Children.Add(navRoot);
 
@@ -326,38 +326,42 @@ namespace CrystalUI
         // Pages
         void PageGeneral(Panel p)
         {
-            Header(p, "Geral", "Como o CrystalUI começa e onde a barra fica.");
+            Header(p, Lang.T("Geral", "General"), Lang.T("Como o CrystalUI começa e onde a barra fica.", "How CrystalUI starts and where the bar sits."));
 
-            var g = Group(p, "Inicialização");
+            var lg = Group(p, Lang.T("Idioma", "Language"));
+            Choice(lg, Lang.T("Idioma do CrystalUI", "CrystalUI language"), Lang.T("Automático segue o idioma do Windows.", "Automatic follows the Windows display language."),
+                   cfg.Language, v => cfg.Language = v, true, "auto", Lang.T("Automático", "Automatic"), "en", "English", "pt", "Português");
+
+            var g = Group(p, Lang.T("Inicialização", "Startup"));
             var startup = new ToggleSwitch(App.StartsWithWindows);
             startup.Changed += v => App.StartsWithWindows = v;
-            Row(g, "Iniciar com o Windows", "Abre a barra automaticamente quando você entra no Windows.", startup);
+            Row(g, Lang.T("Iniciar com o Windows", "Start with Windows"), Lang.T("Abre a barra automaticamente quando você entra no Windows.", "Opens the bar automatically when you sign in."), startup);
             var hideTb = new ToggleSwitch(cfg.HideTaskbar);
             hideTb.Changed += v => App.SetHideTaskbar(v);
-            Row(g, "Ocultar a barra do Windows", "A barra original volta sempre que o CrystalUI fecha.", hideTb);
+            Row(g, Lang.T("Ocultar a barra do Windows", "Hide the Windows taskbar"), Lang.T("A barra original volta sempre que o CrystalUI fecha.", "The original taskbar comes back whenever CrystalUI closes."), hideTb);
 
-            g = Group(p, "Posição e tamanho");
-            Choice(g, "Posição", "Borda da tela onde a barra flutua.", cfg.Position, v => cfg.Position = v, false, "bottom", "Embaixo", "top", "Em cima");
+            g = Group(p, Lang.T("Posição e tamanho", "Position and size"));
+            Choice(g, Lang.T("Posição", "Position"), Lang.T("Borda da tela onde a barra flutua.", "The screen edge the bar floats on."), cfg.Position, v => cfg.Position = v, false, "bottom", Lang.T("Embaixo", "Bottom"), "top", Lang.T("Em cima", "Top"));
             bool dock = cfg.Style == "dock";
             if (!dock)
             {
-                Choice(g, "Largura", "Flutuante acompanha os ícones; tela inteira ocupa a largura do monitor.", cfg.FullWidth ? "full" : "float",
-                       v => cfg.FullWidth = v == "full", true, "float", "Flutuante", "full", "Tela inteira");
+                Choice(g, Lang.T("Largura", "Width"), Lang.T("Flutuante acompanha os ícones; tela inteira ocupa a largura do monitor.", "Floating fits the icons; full width spans the whole monitor."), cfg.FullWidth ? "full" : "float",
+                       v => cfg.FullWidth = v == "full", true, "float", Lang.T("Flutuante", "Floating"), "full", Lang.T("Tela inteira", "Full width"));
                 if (cfg.FullWidth)
-                    Choice(g, "Alinhamento dos apps", null, cfg.AppsAlign, v => cfg.AppsAlign = v, false, "center", "Centro", "left", "Esquerda");
+                    Choice(g, Lang.T("Alinhamento dos apps", "App alignment"), null, cfg.AppsAlign, v => cfg.AppsAlign = v, false, "center", Lang.T("Centro", "Center"), "left", Lang.T("Esquerda", "Left"));
             }
-            SliderRow(g, "Tamanho dos ícones", "A altura da barra acompanha.", dock ? 32 : 20, dock ? 72 : 40, cfg.IconSize, "{0} px", v => cfg.IconSize = v);
-            SliderRow(g, "Distância da borda", "Espaço entre a barra e a borda da tela.", 0, 32, cfg.EdgeGap, "{0} px", v => cfg.EdgeGap = v);
+            SliderRow(g, Lang.T("Tamanho dos ícones", "Icon size"), Lang.T("A altura da barra acompanha.", "The bar height follows."), dock ? 32 : 20, dock ? 72 : 40, cfg.IconSize, "{0} px", v => cfg.IconSize = v);
+            SliderRow(g, Lang.T("Distância da borda", "Distance from the edge"), Lang.T("Espaço entre a barra e a borda da tela.", "Gap between the bar and the screen edge."), 0, 32, cfg.EdgeGap, "{0} px", v => cfg.EdgeGap = v);
         }
 
         void PageLook(Panel p)
         {
-            Header(p, "Aparência", "Personalize o visual da barra.");
+            Header(p, Lang.T("Aparência", "Appearance"), Lang.T("Personalize o visual da barra.", "Make the bar look the way you like."));
 
             bool dock = cfg.Style == "dock";
-            var g = Group(p, "Estilo");
-            Choice(g, "Formato", dock ? "Dock no estilo macOS: ícones grandes que crescem sob o cursor, nome do app ao passar o mouse."
-                                       : "Barra compacta, com o desfoque do Windows atrás do vidro.",
+            var g = Group(p, Lang.T("Estilo", "Style"));
+            Choice(g, Lang.T("Formato", "Shape"), dock ? Lang.T("Dock no estilo macOS: ícones grandes que crescem sob o cursor, nome do app ao passar o mouse.", "macOS-style dock: big icons that grow under the cursor, app name on hover.")
+                                       : Lang.T("Barra compacta, com o desfoque do Windows atrás do vidro.", "Compact bar, with the Windows blur behind the glass."),
                    cfg.Style, v =>
                    {
                        cfg.Style = v;
@@ -366,103 +370,103 @@ namespace CrystalUI
                        cfg.CornerRadius = v == "dock" ? 20 : 16;
                        cfg.Indicator = v == "dock" ? "dot" : "line";
                        if (v == "dock") cfg.FullWidth = false;
-                   }, true, "dock", "Dock (macOS)", "bar", "Barra compacta");
+                   }, true, "dock", "Dock (macOS)", "bar", Lang.T("Barra compacta", "Compact bar"));
             if (dock)
-                SliderRow(g, "Ampliação", "Quanto os ícones crescem sob o cursor. 0 desliga.", 0, 100, cfg.Magnify, "{0}%", v => cfg.Magnify = v);
+                SliderRow(g, Lang.T("Ampliação", "Magnification"), Lang.T("Quanto os ícones crescem sob o cursor. 0 desliga.", "How much icons grow under the cursor. 0 turns it off."), 0, 100, cfg.Magnify, "{0}%", v => cfg.Magnify = v);
 
-            g = Group(p, "Vidro");
-            SliderRow(g, "Transparência", "Define a opacidade do vidro." + (dock ? " Padrão: 70%." : " Padrão: 60%."), 30, 100, cfg.Opacity, "{0}%", v => cfg.Opacity = v);
+            g = Group(p, Lang.T("Vidro", "Glass"));
+            SliderRow(g, Lang.T("Transparência", "Opacity"), Lang.T("Define a opacidade do vidro.", "How see-through the glass is.") + (dock ? Lang.T(" Padrão: 70%.", " Default: 70%.") : Lang.T(" Padrão: 60%.", " Default: 60%.")), 30, 100, cfg.Opacity, "{0}%", v => cfg.Opacity = v);
             if (!dock)
-                Choice(g, "Desfoque de fundo", "Suaviza o que fica atrás da barra.", cfg.Blur, v => cfg.Blur = v, true,
-                       "none", "Nenhum", "soft", "Leve", "strong", "Acrílico");
-            SliderRow(g, "Raio de canto", dock ? "Arredondamento do dock. Padrão: 20 px."
+                Choice(g, Lang.T("Desfoque de fundo", "Background blur"), Lang.T("Suaviza o que fica atrás da barra.", "Softens whatever is behind the bar."), cfg.Blur, v => cfg.Blur = v, true,
+                       "none", Lang.T("Nenhum", "None"), "soft", Lang.T("Leve", "Light"), "strong", Lang.T("Acrílico", "Acrylic"));
+            SliderRow(g, Lang.T("Raio de canto", "Corner radius"), dock ? Lang.T("Arredondamento do dock. Padrão: 20 px.", "Dock roundness. Default: 20 px.")
                           : cfg.Blur == "none" || !Theme.TransparencyEnabled
-                          ? "Arredondamento da barra. Padrão: 16 px."
-                          : "Com desfoque, o Windows arredonda até 8 px. Sem desfoque, vale o raio escolhido.",
+                          ? Lang.T("Arredondamento da barra. Padrão: 16 px.", "Bar roundness. Default: 16 px.")
+                          : Lang.T("Com desfoque, o Windows arredonda até 8 px. Sem desfoque, vale o raio escolhido.", "With blur on, Windows rounds up to 8 px. Without it, your radius is used."),
                       0, 32, cfg.CornerRadius, "{0} px", v => cfg.CornerRadius = v);
-            Toggle(g, "Contorno", "Borda fina de 1 px, com a aresta de luz no topo.", cfg.ShowBorder, v => cfg.ShowBorder = v);
+            Toggle(g, Lang.T("Contorno", "Outline"), Lang.T("Borda fina de 1 px, com a aresta de luz no topo.", "A thin 1 px border with a light edge on top."), cfg.ShowBorder, v => cfg.ShowBorder = v);
             if (!Theme.TransparencyEnabled)
-                Row(g, "Efeitos de transparência desligados", "O Windows está com a transparência desativada; a barra usa fundo sólido.",
-                    new TextButton("Abrir", () => Shell.Run("ms-settings:colors"), ""));
+                Row(g, Lang.T("Efeitos de transparência desligados", "Transparency effects are off"), Lang.T("O Windows está com a transparência desativada; a barra usa fundo sólido.", "Transparency is turned off in Windows, so the bar uses a solid background."),
+                    new TextButton(Lang.T("Abrir", "Open"), () => Shell.Run("ms-settings:colors"), ""));
 
-            g = Group(p, "Cor");
+            g = Group(p, Lang.T("Cor", "Color"));
             var accent = new AccentPicker(cfg.Accent);
             accent.Changed += v => { cfg.Accent = v; Changed(true); };
-            Row(g, "Cor de destaque", "Usada em seleções e indicadores. Uma por vez.", accent);
-            Choice(g, "Indicador de app aberto", "Marca embaixo dos apps em execução.", cfg.Indicator, v => cfg.Indicator = v, false,
-                   "line", "Linha", "dot", "Ponto", "none", "Nenhum");
+            Row(g, Lang.T("Cor de destaque", "Accent color"), Lang.T("Usada em seleções e indicadores. Uma por vez.", "Used for selections and indicators."), accent);
+            Choice(g, Lang.T("Indicador de app aberto", "Running app indicator"), Lang.T("Marca embaixo dos apps em execução.", "Mark under apps that are running."), cfg.Indicator, v => cfg.Indicator = v, false,
+                   "line", Lang.T("Linha", "Line"), "dot", Lang.T("Ponto", "Dot"), "none", Lang.T("Nenhum", "None"));
 
-            g = Group(p, "Elementos da barra");
-            Toggle(g, "Mostrar relógio", "Exibe o horário na barra. Clique para o calendário.", cfg.ShowClock, v => cfg.ShowClock = v, true);
-            Toggle(g, "Mostrar data", "Linha da data embaixo da hora.", cfg.ShowDate, v => cfg.ShowDate = v, false, cfg.ShowClock);
-            Toggle(g, "Mostrar o controle de volume", "Clique para o controle; role a roda do mouse para ajustar.", cfg.ShowVolume, v => cfg.ShowVolume = v);
-            Toggle(g, "Mostrar rede", "Abre as Configurações Rápidas do Windows.", cfg.ShowNetwork, v => cfg.ShowNetwork = v);
-            Toggle(g, "Mostrar bateria", "Só aparece em notebooks.", cfg.ShowBattery, v => cfg.ShowBattery = v);
-            Toggle(g, "Mostrar pesquisa", "Botão de pesquisa do Windows.", cfg.ShowSearch, v => cfg.ShowSearch = v);
-            Toggle(g, "Mostrar apps em segundo plano", "Seta com os apps que estão na bandeja.", cfg.ShowTray, v => cfg.ShowTray = v);
+            g = Group(p, Lang.T("Elementos da barra", "Bar items"));
+            Toggle(g, Lang.T("Mostrar relógio", "Show clock"), Lang.T("Exibe o horário na barra. Clique para o calendário.", "Time on the bar. Click it for the calendar."), cfg.ShowClock, v => cfg.ShowClock = v, true);
+            Toggle(g, Lang.T("Mostrar data", "Show date"), Lang.T("Linha da data embaixo da hora.", "Date line under the time."), cfg.ShowDate, v => cfg.ShowDate = v, false, cfg.ShowClock);
+            Toggle(g, Lang.T("Mostrar o controle de volume", "Show volume"), Lang.T("Clique para o controle; role a roda do mouse para ajustar.", "Click for the slider, or scroll the wheel to adjust."), cfg.ShowVolume, v => cfg.ShowVolume = v);
+            Toggle(g, Lang.T("Mostrar rede", "Show network"), Lang.T("Abre as Configurações Rápidas do Windows.", "Opens Windows Quick Settings."), cfg.ShowNetwork, v => cfg.ShowNetwork = v);
+            Toggle(g, Lang.T("Mostrar bateria", "Show battery"), Lang.T("Só aparece em notebooks.", "Only shows up on laptops."), cfg.ShowBattery, v => cfg.ShowBattery = v);
+            Toggle(g, Lang.T("Mostrar pesquisa", "Show search"), Lang.T("Botão de pesquisa do Windows.", "The Windows search button."), cfg.ShowSearch, v => cfg.ShowSearch = v);
+            Toggle(g, Lang.T("Mostrar apps em segundo plano", "Show background apps"), Lang.T("Seta com os apps que estão na bandeja.", "Arrow with the apps sitting in the tray."), cfg.ShowTray, v => cfg.ShowTray = v);
         }
 
         void PageBehavior(Panel p)
         {
-            Header(p, "Comportamento", "Quando a barra aparece e como ela reage.");
+            Header(p, Lang.T("Comportamento", "Behavior"), Lang.T("Quando a barra aparece e como ela reage.", "When the bar shows up and how it reacts."));
 
-            var g = Group(p, "Visibilidade");
-            Choice(g, "Ocultar automaticamente", "A barra some e volta ao encostar o mouse na borda.", cfg.AutoHide, v => cfg.AutoHide = v, true,
-                   "never", "Nunca", "maximized", "Com janela maximizada", "always", "Sempre");
+            var g = Group(p, Lang.T("Visibilidade", "Visibility"));
+            Choice(g, Lang.T("Ocultar automaticamente", "Auto-hide"), Lang.T("A barra some e volta ao encostar o mouse na borda.", "The bar slides away and comes back when the mouse touches the edge."), cfg.AutoHide, v => cfg.AutoHide = v, true,
+                   "never", Lang.T("Nunca", "Never"), "maximized", Lang.T("Com janela maximizada", "When maximized"), "always", Lang.T("Sempre", "Always"));
             bool canReserve = cfg.AutoHide == "never";
-            Toggle(g, "Reservar espaço", canReserve ? "Janelas maximizadas param acima da barra, em vez de passar por baixo."
-                                                   : "Indisponível com a ocultação automática ligada.",
+            Toggle(g, Lang.T("Reservar espaço", "Reserve space"), canReserve ? Lang.T("Janelas maximizadas param acima da barra, em vez de passar por baixo.", "Maximized windows stop above the bar instead of going under it.")
+                                                   : Lang.T("Indisponível com a ocultação automática ligada.", "Not available while auto-hide is on."),
                    cfg.ReserveSpace, v => cfg.ReserveSpace = v, false, canReserve);
 
-            g = Group(p, "Menu Iniciar");
-            Toggle(g, "Usar o menu Iniciar do CrystalUI", "O botão da barra abre o menu no estilo do CrystalUI, em vez do Iniciar do Windows.",
+            g = Group(p, Lang.T("Menu Iniciar", "Start menu"));
+            Toggle(g, Lang.T("Usar o menu Iniciar do CrystalUI", "Use the CrystalUI Start menu"), Lang.T("O botão da barra abre o menu no estilo do CrystalUI, em vez do Iniciar do Windows.", "The start button opens the CrystalUI menu instead of the Windows one."),
                    cfg.CustomStart, v => cfg.CustomStart = v, true);
-            Toggle(g, "Tecla Windows abre o menu do CrystalUI", "Atalhos como Win+E e Win+L continuam iguais. O Iniciar original fica no botão de energia do menu.",
+            Toggle(g, Lang.T("Tecla Windows abre o menu do CrystalUI", "Windows key opens the CrystalUI menu"), Lang.T("Atalhos como Win+E e Win+L continuam iguais. O Iniciar original fica no botão de energia do menu.", "Shortcuts like Win+E and Win+L still work. The original Start lives under the power button."),
                    cfg.WinKeyStart, v => cfg.WinKeyStart = v, false, cfg.CustomStart);
 
-            g = Group(p, "Movimento");
-            Toggle(g, "Animações", "Transições suaves em menus, indicadores e ocultação.", cfg.Animations, v => cfg.Animations = v, true);
+            g = Group(p, Lang.T("Movimento", "Motion"));
+            Toggle(g, Lang.T("Animações", "Animations"), Lang.T("Transições suaves em menus, indicadores e ocultação.", "Smooth transitions in menus, indicators and auto-hide."), cfg.Animations, v => cfg.Animations = v, true);
             if (cfg.Style != "dock")
-                Toggle(g, "Ampliar ícone ao passar o mouse", "O ícone cresce levemente sob o cursor.", cfg.HoverZoom, v => cfg.HoverZoom = v, false, cfg.Animations);
-            Toggle(g, "Animação ao abrir um app", "O ícone sobe e desce uma vez enquanto o app carrega.", cfg.BounceOnLaunch, v => cfg.BounceOnLaunch = v, false, cfg.Animations);
+                Toggle(g, Lang.T("Ampliar ícone ao passar o mouse", "Grow icon on hover"), Lang.T("O ícone cresce levemente sob o cursor.", "The icon grows a little under the cursor."), cfg.HoverZoom, v => cfg.HoverZoom = v, false, cfg.Animations);
+            Toggle(g, Lang.T("Animação ao abrir um app", "Bounce when opening an app"), Lang.T("O ícone sobe e desce uma vez enquanto o app carrega.", "The icon hops once while the app loads."), cfg.BounceOnLaunch, v => cfg.BounceOnLaunch = v, false, cfg.Animations);
         }
 
         void PageShortcuts(Panel p)
         {
-            Header(p, "Atalhos", "Teclas e gestos que a barra entende.");
+            Header(p, Lang.T("Atalhos", "Shortcuts"), Lang.T("Teclas e gestos que a barra entende.", "Keys and gestures the bar understands."));
 
-            var g = Group(p, "Teclado");
-            Row(g, "Devolver a barra do Windows e sair", "Funciona a qualquer momento, mesmo se algo der errado.", Keys("Ctrl", "Alt", "Shift", "R"));
-            Row(g, "Abrir estas configurações", "Execute o CrystalUI.exe de novo com a barra aberta.", Hint("CrystalUI.exe"));
+            var g = Group(p, Lang.T("Teclado", "Keyboard"));
+            Row(g, Lang.T("Devolver a barra do Windows e sair", "Bring back the Windows taskbar and quit"), Lang.T("Funciona a qualquer momento, mesmo se algo der errado.", "Works at any time, even if something goes wrong."), Keys("Ctrl", "Alt", "Shift", "R"));
+            Row(g, Lang.T("Abrir estas configurações", "Open these settings"), Lang.T("Execute o CrystalUI.exe de novo com a barra aberta.", "Run CrystalUI.exe again while the bar is open."), Hint("CrystalUI.exe"));
 
             g = Group(p, "Mouse");
-            Row(g, "Nova janela de um app", null, Hint("Clique do meio no ícone"));
-            Row(g, "Menu do app", "Fixar, desafixar, executar como administrador, fechar.", Hint("Clique direito no ícone"));
-            Row(g, "Reordenar apps fixados", null, Hint("Arrastar o ícone"));
-            Row(g, "Ajustar o volume", null, Hint("Roda do mouse no volume"));
-            Row(g, "Silenciar", null, Hint("Clique do meio no volume"));
-            Row(g, "Menu avançado do Windows", null, Hint("Clique direito no logo"));
-            Row(g, "Calendário e notificações", null, Hint("Clique no relógio"));
-            Row(g, "Menu do CrystalUI", null, Hint("Clique direito na barra"));
+            Row(g, Lang.T("Nova janela de um app", "New window of an app"), null, Hint(Lang.T("Clique do meio no ícone", "Middle-click the icon")));
+            Row(g, Lang.T("Menu do app", "App menu"), Lang.T("Fixar, desafixar, executar como administrador, fechar.", "Pin, unpin, run as administrator, close."), Hint(Lang.T("Clique direito no ícone", "Right-click the icon")));
+            Row(g, Lang.T("Reordenar apps fixados", "Reorder pinned apps"), null, Hint(Lang.T("Arrastar o ícone", "Drag the icon")));
+            Row(g, Lang.T("Ajustar o volume", "Change the volume"), null, Hint(Lang.T("Roda do mouse no volume", "Scroll over the volume")));
+            Row(g, Lang.T("Silenciar", "Mute"), null, Hint(Lang.T("Clique do meio no volume", "Middle-click the volume")));
+            Row(g, Lang.T("Menu avançado do Windows", "Windows power user menu"), null, Hint(Lang.T("Clique direito no logo", "Right-click the logo")));
+            Row(g, Lang.T("Calendário e notificações", "Calendar and notifications"), null, Hint(Lang.T("Clique no relógio", "Click the clock")));
+            Row(g, Lang.T("Menu do CrystalUI", "CrystalUI menu"), null, Hint(Lang.T("Clique direito na barra", "Right-click the bar")));
         }
 
         void PageIntegrations(Panel p)
         {
-            Header(p, "Integrações", "O que o CrystalUI usa do Windows.");
+            Header(p, Lang.T("Integrações", "Integrations"), Lang.T("O que o CrystalUI usa do Windows.", "What CrystalUI borrows from Windows."));
 
-            var g = Group(p, "Apps fixados");
-            Row(g, "Fixados na barra", cfg.Pins.Count + (cfg.Pins.Count == 1 ? " app." : " apps.") + " Traz de volta os fixados da barra do Windows que faltam aqui.",
-                new TextButton("Importar da barra do Windows", ImportPins, ""));
+            var g = Group(p, Lang.T("Apps fixados", "Pinned apps"));
+            Row(g, Lang.T("Fixados na barra", "Pinned to the bar"), cfg.Pins.Count + (cfg.Pins.Count == 1 ? " app." : " apps.") + Lang.T(" Traz de volta os fixados da barra do Windows que faltam aqui.", " Brings over taskbar pins that are missing here."),
+                new TextButton(Lang.T("Importar da barra do Windows", "Import from the taskbar"), ImportPins, ""));
 
-            g = Group(p, "Bandeja do Windows");
-            Row(g, "Ícones da bandeja", "Mostra a área de notificação original por alguns segundos, para usar o menu de cada ícone.",
-                new TextButton("Mostrar", () => { if (App.Dock != null) App.Dock.PeekNativeTray(); }, ""), TaskbarControl.IsHidden);
+            g = Group(p, Lang.T("Bandeja do Windows", "Windows tray"));
+            Row(g, Lang.T("Ícones da bandeja", "Tray icons"), Lang.T("Mostra a área de notificação original por alguns segundos, para usar o menu de cada ícone.", "Shows the original notification area for a few seconds, so you can use each icon's menu."),
+                new TextButton(Lang.T("Mostrar", "Show"), () => { if (App.Dock != null) App.Dock.PeekNativeTray(); }, ""), TaskbarControl.IsHidden);
 
-            g = Group(p, "Configurações do Windows");
-            Row(g, "Som", "Dispositivos de saída e entrada.", new TextButton("Abrir", () => Shell.Run("ms-settings:sound"), ""));
-            Row(g, "Rede e Internet", null, new TextButton("Abrir", () => Shell.Run("ms-settings:network"), ""));
-            Row(g, "Energia e bateria", null, new TextButton("Abrir", () => Shell.Run("ms-settings:powersleep"), ""));
-            Row(g, "Cores e transparência", "O vidro da barra depende dos efeitos de transparência do Windows.", new TextButton("Abrir", () => Shell.Run("ms-settings:colors"), ""));
+            g = Group(p, Lang.T("Configurações do Windows", "Windows settings"));
+            Row(g, Lang.T("Som", "Sound"), Lang.T("Dispositivos de saída e entrada.", "Output and input devices."), new TextButton(Lang.T("Abrir", "Open"), () => Shell.Run("ms-settings:sound"), ""));
+            Row(g, Lang.T("Rede e Internet", "Network & internet"), null, new TextButton(Lang.T("Abrir", "Open"), () => Shell.Run("ms-settings:network"), ""));
+            Row(g, Lang.T("Energia e bateria", "Power & battery"), null, new TextButton(Lang.T("Abrir", "Open"), () => Shell.Run("ms-settings:powersleep"), ""));
+            Row(g, Lang.T("Cores e transparência", "Colors and transparency"), Lang.T("O vidro da barra depende dos efeitos de transparência do Windows.", "The glass needs Windows transparency effects turned on."), new TextButton(Lang.T("Abrir", "Open"), () => Shell.Run("ms-settings:colors"), ""));
         }
 
         void ImportPins()
@@ -482,16 +486,16 @@ namespace CrystalUI
 
         void PageAdvanced(Panel p)
         {
-            Header(p, "Avançado", "Manutenção e sessão.");
+            Header(p, Lang.T("Avançado", "Advanced"), Lang.T("Manutenção e sessão.", "Maintenance and session."));
 
-            var g = Group(p, "Manutenção");
-            Row(g, "Restaurar aparência padrão", "Volta vidro, cores, raio e movimento aos valores do design system.",
-                new TextButton("Restaurar", () => { cfg.ResetLook(); Changed(true); }, ""));
-            Row(g, "Pasta de configurações", Config.Dir, new TextButton("Abrir", () => Shell.Run(Config.Dir), ""));
+            var g = Group(p, Lang.T("Manutenção", "Maintenance"));
+            Row(g, Lang.T("Restaurar aparência padrão", "Reset appearance"), Lang.T("Volta vidro, cores, raio e movimento aos valores do design system.", "Puts glass, colors, radius and motion back to the defaults."),
+                new TextButton(Lang.T("Restaurar", "Reset"), () => { cfg.ResetLook(); Changed(true); }, ""));
+            Row(g, Lang.T("Pasta de configurações", "Settings folder"), Config.Dir, new TextButton(Lang.T("Abrir", "Open"), () => Shell.Run(Config.Dir), ""));
 
-            g = Group(p, "Sessão");
-            Row(g, "Reiniciar o CrystalUI", "Fecha e abre a barra de novo.", new TextButton("Reiniciar", App.Restart, ""));
-            Row(g, "Sair", "Fecha o CrystalUI e devolve a barra do Windows.", new TextButton("Sair", App.Quit, "", "danger"));
+            g = Group(p, Lang.T("Sessão", "Session"));
+            Row(g, Lang.T("Reiniciar o CrystalUI", "Restart CrystalUI"), Lang.T("Fecha e abre a barra de novo.", "Closes and reopens the bar."), new TextButton(Lang.T("Reiniciar", "Restart"), App.Restart, ""));
+            Row(g, Lang.T("Sair", "Quit"), Lang.T("Fecha o CrystalUI e devolve a barra do Windows.", "Closes CrystalUI and brings back the Windows taskbar."), new TextButton(Lang.T("Sair", "Quit"), App.Quit, "", "danger"));
         }
 
         void PageAbout(Panel p)
@@ -502,17 +506,17 @@ namespace CrystalUI
             hero.Children.Add(sep);
             hero.Children.Add(Theme.Wordmark(44));
             p.Children.Add(hero);
-            var tag = Theme.Label("Barra de tarefas flutuante e leve para Windows 10 e 11.", Tokens.TypeBody, Theme.Muted);
+            var tag = Theme.Label(Lang.T("Barra de tarefas flutuante e leve para Windows 10 e 11.", "A light, floating taskbar for Windows 10 and 11."), Tokens.TypeBody, Theme.Muted);
             tag.Margin = new Thickness(0, 0, 0, Tokens.SpaceSection);
             p.Children.Add(tag);
 
             var g = Group(p);
-            Row(g, "Versão", null, Hint(AppVersion));
+            Row(g, Lang.T("Versão", "Version"), null, Hint(AppVersion));
             long mem = 0;
             try { using (var proc = Process.GetCurrentProcess()) mem = proc.PrivateMemorySize64; } catch { }
-            Row(g, "Memória em uso", "Memória privada do processo da barra.", Hint(Math.Round(mem / 1048576.0) + " MB"));
-            Row(g, "Tipografia", "Manrope (SIL Open Font License 1.1) e Segoe UI Variable.", null);
-            Row(g, "Identidade visual", "Design System v1.0 · símbolo Crystal C.", null);
+            Row(g, Lang.T("Memória em uso", "Memory in use"), Lang.T("Memória privada do processo da barra.", "Private memory of the bar process."), Hint(Math.Round(mem / 1048576.0) + " MB"));
+            Row(g, Lang.T("Tipografia", "Typography"), Lang.T("Manrope (SIL Open Font License 1.1) e Segoe UI Variable.", "Manrope (SIL Open Font License 1.1) and Segoe UI Variable."), null);
+            Row(g, Lang.T("Identidade visual", "Visual identity"), Lang.T("Design System v1.0 · símbolo Crystal C.", "Design System v1.0 · Crystal C symbol."), null);
         }
     }
 }

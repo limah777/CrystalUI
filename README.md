@@ -86,7 +86,7 @@ The project layout:
 
 ## Notes
 
-- The interface is in Brazilian Portuguese for now. An English translation is on the list.
+- The interface comes in English and Brazilian Portuguese. It follows the Windows display language, and you can pick one under Settings > General.
 - With the compact bar and blur turned on, Windows only rounds the bar's corners up to 8 px. The dock style draws its own glass, so any radius works there.
 
 ## License

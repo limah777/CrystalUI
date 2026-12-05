@@ -245,12 +245,13 @@ namespace CrystalUI
         public static string Ago(DateTime t)
         {
             var d = DateTime.Now - t;
-            if (d.TotalMinutes < 1) return "agora";
-            if (d.TotalMinutes < 60) return "há " + (int)d.TotalMinutes + " min";
-            if (t.Date == DateTime.Today) return "há " + (int)d.TotalHours + " h";
-            if (t.Date == DateTime.Today.AddDays(-1)) return "ontem";
-            if (d.TotalDays < 7) return "há " + (int)Math.Ceiling((DateTime.Today - t.Date).TotalDays) + " dias";
-            return t.ToString("d MMM", CultureInfo.CurrentCulture).Replace(".", "");
+            if (d.TotalMinutes < 1) return Lang.T("agora", "just now");
+            if (d.TotalMinutes < 60) return Lang.T("há " + (int)d.TotalMinutes + " min", (int)d.TotalMinutes + " min ago");
+            if (t.Date == DateTime.Today) return Lang.T("há " + (int)d.TotalHours + " h", (int)d.TotalHours + " h ago");
+            if (t.Date == DateTime.Today.AddDays(-1)) return Lang.T("ontem", "yesterday");
+            int days = (int)Math.Ceiling((DateTime.Today - t.Date).TotalDays);
+            if (days < 7) return Lang.T("há " + days + " dias", days + " days ago");
+            return t.ToString(Lang.Pt ? "d MMM" : "MMM d", Lang.Culture).Replace(".", "");
         }
     }
 
@@ -452,23 +453,23 @@ namespace CrystalUI
             var first = name.Split(' ')[0];
             if (first.Length > 0) first = char.ToUpper(first[0], CultureInfo.CurrentCulture) + first.Substring(1);
             text.Children.Add(Theme.Heading(Greeting() + ", " + first, 21, true));
-            var c = CultureInfo.CurrentCulture;
-            var date = DateTime.Now.ToString("dddd, d 'de' MMMM", c);
+            var c = Lang.Culture;
+            var date = DateTime.Now.ToString(Lang.Pt ? "dddd, d 'de' MMMM" : "dddd, MMMM d", c);
             date = char.ToUpper(date[0], c) + date.Substring(1);
             var sub = Theme.Label(date, Tokens.TypeCaption, Theme.Muted);
             sub.Margin = new Thickness(0, 2, 0, 0);
             text.Children.Add(sub);
             who.Children.Add(text);
-            var whoBtn = new Border { Child = who, Background = Brushes.Transparent, Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = Theme.MakeToolTip("Sua conta") };
+            var whoBtn = new Border { Child = who, Background = Brushes.Transparent, Cursor = Cursors.Hand, HorizontalAlignment = HorizontalAlignment.Left, ToolTip = Theme.MakeToolTip(Lang.T("Sua conta", "Your account")) };
             whoBtn.MouseLeftButtonUp += (s, e) => { e.Handled = true; HideMenu(); Shell.Run("ms-settings:yourinfo"); };
             g.Children.Add(whoBtn);
 
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            right.Children.Add(HeaderButton(Theme.Glyph("", 16), "Explorador de Arquivos", () => Shell.Run("explorer.exe")));
-            right.Children.Add(HeaderButton(Theme.Glyph("", 16), "Configurações do Windows", () => Shell.Run("ms-settings:")));
-            right.Children.Add(HeaderButton(Brand.Symbol(18, Theme.AccentColor), "Configurações do CrystalUI", App.ShowSettings));
+            right.Children.Add(HeaderButton(Theme.Glyph("", 16), Lang.T("Explorador de Arquivos", "File Explorer"), () => Shell.Run("explorer.exe")));
+            right.Children.Add(HeaderButton(Theme.Glyph("", 16), Lang.T("Configurações do Windows", "Windows settings"), () => Shell.Run("ms-settings:")));
+            right.Children.Add(HeaderButton(Brand.Symbol(18, Theme.AccentColor), Lang.T("Configurações do CrystalUI", "CrystalUI settings"), App.ShowSettings));
             DockButton power = null;
-            power = HeaderButton(Theme.Glyph("", 16), "Energia", null);
+            power = HeaderButton(Theme.Glyph("", 16), Lang.T("Energia", "Power"), null);
             power.Clicked += b => { if (b == MouseButton.Left) PowerMenu(power); };
             right.Children.Add(power);
             Grid.SetColumn(right, 1);
@@ -479,6 +480,8 @@ namespace CrystalUI
         static string Greeting()
         {
             int h = DateTime.Now.Hour;
+            if (!Lang.Pt) return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+            if (!Lang.Pt) return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
             return h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
         }
 
@@ -568,7 +571,7 @@ namespace CrystalUI
                 VerticalContentAlignment = VerticalAlignment.Center,
                 Padding = new Thickness(0),
             };
-            placeholder = Theme.Label("Pesquisar apps e arquivos recentes", 16, Theme.Faint);
+            placeholder = Theme.Label(Lang.T("Pesquisar apps e arquivos recentes", "Search apps and recent files"), 16, Theme.Faint);
             placeholder.IsHitTestVisible = false;
             var field = new Grid { Margin = new Thickness(14, 0, 14, 0) };
             field.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(34) });
@@ -665,14 +668,14 @@ namespace CrystalUI
         FrameworkElement PinnedView()
         {
             var dp = new DockPanel { LastChildFill = true };
-            var header = SectionHeader("Fixados", "Todos os apps", () => ShowView("all"));
+            var header = SectionHeader(Lang.T("Fixados", "Pinned"), Lang.T("Todos os apps", "All apps"), () => ShowView("all"));
             DockPanel.SetDock(header, Dock.Top);
             dp.Children.Add(header);
             var wrap = new WrapPanel();
             foreach (var pin in cfg.StartPins) wrap.Children.Add(Tile(pin));
             if (cfg.StartPins.Count == 0)
             {
-                var empty = Theme.Label("Nada fixado ainda. Em \"Todos os apps\", clique com o botão direito num app e escolha \"Fixar no Iniciar\".", Tokens.TypeCaption, Theme.Muted);
+                var empty = Theme.Label(Lang.T("Nada fixado ainda. Em \"Todos os apps\", clique com o botão direito num app e escolha \"Fixar no Iniciar\".", "Nothing pinned yet. In \"All apps\", right-click an app and choose \"Pin to Start\"."), Tokens.TypeCaption, Theme.Muted);
                 empty.Margin = new Thickness(8, 8, 8, 0);
                 empty.TextWrapping = TextWrapping.Wrap;
                 wrap.Children.Add(empty);
@@ -681,14 +684,14 @@ namespace CrystalUI
             DockPanel.SetDock(pins, Dock.Top);
             dp.Children.Add(pins);
 
-            var rh = SectionHeader("Recentes", "Mais", () => { HideMenu(); Shell.Run("shell:recent"); });
+            var rh = SectionHeader(Lang.T("Recentes", "Recent"), Lang.T("Mais", "More"), () => { HideMenu(); Shell.Run("shell:recent"); });
             rh.Margin = new Thickness(8, 14, 2, 8);
             DockPanel.SetDock(rh, Dock.Top);
             dp.Children.Add(rh);
 
             var items = RecentFiles.Items;
-            if (items == null) dp.Children.Add(Note("Carregando arquivos recentes…"));
-            else if (items.Count == 0) dp.Children.Add(Note("Os arquivos que você abrir vão aparecer aqui."));
+            if (items == null) dp.Children.Add(Note(Lang.T("Carregando arquivos recentes…", "Loading recent files…")));
+            else if (items.Count == 0) dp.Children.Add(Note(Lang.T("Os arquivos que você abrir vão aparecer aqui.", "Files you open will show up here.")));
             else
             {
                 var recent = new UniformGrid { Columns = 2, VerticalAlignment = VerticalAlignment.Top };
@@ -724,10 +727,10 @@ namespace CrystalUI
             sp.Children.Add(img);
             sp.Children.Add(new TextBlock
             {
-                Text = pin.Name, FontSize = 12, Foreground = Theme.Text, TextAlignment = TextAlignment.Center,
+                Text = Shell.NameOf(pin), FontSize = 12, Foreground = Theme.Text, TextAlignment = TextAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 82, HorizontalAlignment = HorizontalAlignment.Center,
             });
-            var tile = new DockButton(sp, 88, 92) { ToolTip = Theme.MakeToolTip(pin.Name), Margin = new Thickness(0, 0, 0, 4) };
+            var tile = new DockButton(sp, 88, 92) { ToolTip = Theme.MakeToolTip(Shell.NameOf(pin)), Margin = new Thickness(0, 0, 0, 4) };
             tile.Clicked += b =>
             {
                 if (b == MouseButton.Left) Launch(pin, false);
@@ -739,12 +742,12 @@ namespace CrystalUI
         void PinnedMenu(UIElement anchor, Pin pin)
         {
             var f = NewFlyout(anchor, 230);
-            f.AddHeader(pin.Name);
-            f.AddItem("Abrir", () => Launch(pin, false), glyph: "");
-            if (CanElevate(pin)) f.AddItem("Executar como administrador", () => Launch(pin, true), glyph: "");
+            f.AddHeader(Shell.NameOf(pin));
+            f.AddItem(Lang.T("Abrir", "Open"), () => Launch(pin, false), glyph: "");
+            if (CanElevate(pin)) f.AddItem(Lang.T("Executar como administrador", "Run as administrator"), () => Launch(pin, true), glyph: "");
             int i = cfg.StartPins.IndexOf(pin);
-            if (i > 0) f.AddItem("Mover para o início", () => { cfg.StartPins.Remove(pin); cfg.StartPins.Insert(0, pin); SavePins(); }, glyph: "");
-            f.AddItem("Desafixar do Iniciar", () => { cfg.StartPins.Remove(pin); SavePins(); }, glyph: "");
+            if (i > 0) f.AddItem(Lang.T("Mover para o início", "Move to front"), () => { cfg.StartPins.Remove(pin); cfg.StartPins.Insert(0, pin); SavePins(); }, glyph: "");
+            f.AddItem(Lang.T("Desafixar do Iniciar", "Unpin from Start"), () => { cfg.StartPins.Remove(pin); SavePins(); }, glyph: "");
             f.Show();
         }
 
@@ -802,9 +805,9 @@ namespace CrystalUI
         {
             var f = NewFlyout(anchor, 250);
             f.AddHeader(r.Name);
-            f.AddItem("Abrir", () => { HideMenu(); Shell.Run(r.Path); }, glyph: "");
-            f.AddItem("Abrir local do arquivo", () => { HideMenu(); Shell.Run("explorer.exe", "/select,\"" + r.Path + "\""); }, glyph: "");
-            f.AddItem("Copiar caminho", () => { try { Clipboard.SetText(r.Path); } catch { } }, glyph: "");
+            f.AddItem(Lang.T("Abrir", "Open"), () => { HideMenu(); Shell.Run(r.Path); }, glyph: "");
+            f.AddItem(Lang.T("Abrir local do arquivo", "Open file location"), () => { HideMenu(); Shell.Run("explorer.exe", "/select,\"" + r.Path + "\""); }, glyph: "");
+            f.AddItem(Lang.T("Copiar caminho", "Copy path"), () => { try { Clipboard.SetText(r.Path); } catch { } }, glyph: "");
             f.Show();
         }
 
@@ -812,15 +815,15 @@ namespace CrystalUI
         {
             var f = NewFlyout(anchor, 240);
             f.AddHeader(a.Name);
-            f.AddItem("Abrir", () => Launch(a.StartPin(), false), glyph: "");
-            if (a.Exe != null) f.AddItem("Executar como administrador", () => Launch(a.TaskbarPin(), true), glyph: "");
+            f.AddItem(Lang.T("Abrir", "Open"), () => Launch(a.StartPin(), false), glyph: "");
+            if (a.Exe != null) f.AddItem(Lang.T("Executar como administrador", "Run as administrator"), () => Launch(a.TaskbarPin(), true), glyph: "");
             var existing = cfg.StartPins.FirstOrDefault(p => string.Equals(p.Aumid, a.Parsing, StringComparison.OrdinalIgnoreCase));
-            if (existing == null) f.AddItem("Fixar no Iniciar", () => { cfg.StartPins.Add(a.StartPin()); SavePins(); }, glyph: "");
-            else f.AddItem("Desafixar do Iniciar", () => { cfg.StartPins.Remove(existing); SavePins(); }, glyph: "");
+            if (existing == null) f.AddItem(Lang.T("Fixar no Iniciar", "Pin to Start"), () => { cfg.StartPins.Add(a.StartPin()); SavePins(); }, glyph: "");
+            else f.AddItem(Lang.T("Desafixar do Iniciar", "Unpin from Start"), () => { cfg.StartPins.Remove(existing); SavePins(); }, glyph: "");
             var tp = a.TaskbarPin();
             bool onBar = cfg.Pins.Any(p => (tp.Target != null && string.Equals(p.Target, tp.Target, StringComparison.OrdinalIgnoreCase))
                                          || (tp.Aumid != null && string.Equals(p.Aumid, tp.Aumid, StringComparison.OrdinalIgnoreCase)));
-            if (!onBar) f.AddItem("Fixar na barra", () => { cfg.Pins.Add(tp); App.ConfigChanged(); }, glyph: "");
+            if (!onBar) f.AddItem(Lang.T("Fixar na barra", "Pin to the bar"), () => { cfg.Pins.Add(tp); App.ConfigChanged(); }, glyph: "");
             f.Show();
         }
 
@@ -828,12 +831,12 @@ namespace CrystalUI
         FrameworkElement AllView()
         {
             var dp = new DockPanel();
-            var header = SectionHeader("Todos os apps", "Voltar", () => ShowView("pinned"), true);
+            var header = SectionHeader(Lang.T("Todos os apps", "All apps"), Lang.T("Voltar", "Back"), () => ShowView("pinned"), true);
             DockPanel.SetDock(header, Dock.Top);
             dp.Children.Add(header);
             var list = new StackPanel();
             var apps = AppCatalog.Apps;
-            if (apps == null) list.Children.Add(Note("Carregando a lista de apps…"));
+            if (apps == null) list.Children.Add(Note(Lang.T("Carregando a lista de apps…", "Loading apps…")));
             else
             {
                 string last = null;
@@ -865,13 +868,13 @@ namespace CrystalUI
             string q = AppCatalog.Fold(query);
             var apps = AppCatalog.Apps;
             list.Children.Add(SectionHeader("Apps", null, null));
-            if (apps == null) list.Children.Add(Note("Carregando a lista de apps…"));
+            if (apps == null) list.Children.Add(Note(Lang.T("Carregando a lista de apps…", "Loading apps…")));
             else
             {
                 var hits = apps.Select(a => new { a, rank = Rank(a.Folded, q) }).Where(x => x.rank > 0)
                                .OrderByDescending(x => x.rank).ThenBy(x => x.a.Name.Length).Take(8).ToList();
-                for (int i = 0; i < hits.Count; i++) list.Children.Add(AppRow(hits[i].a, i == 0 ? "Aplicativo · Enter para abrir" : null));
-                if (hits.Count == 0) list.Children.Add(Note("Nenhum app encontrado."));
+                for (int i = 0; i < hits.Count; i++) list.Children.Add(AppRow(hits[i].a, i == 0 ? Lang.T("Aplicativo · Enter para abrir", "App · Enter to open") : null));
+                if (hits.Count == 0) list.Children.Add(Note(Lang.T("Nenhum app encontrado.", "No apps found.")));
             }
             var files = RecentFiles.Items;
             if (files != null)
@@ -880,7 +883,7 @@ namespace CrystalUI
                               .OrderByDescending(x => x.rank).ThenByDescending(x => x.r.When).Take(5).ToList();
                 if (fh.Count > 0)
                 {
-                    var h = SectionHeader("Arquivos recentes", null, null);
+                    var h = SectionHeader(Lang.T("Arquivos recentes", "Recent files"), null, null);
                     h.Margin = new Thickness(8, 14, 2, 8);
                     list.Children.Add(h);
                     foreach (var x in fh) list.Children.Add(RecentRow(x.r));
@@ -888,7 +891,7 @@ namespace CrystalUI
             }
             // always offer the Windows search for files, settings and the web
             Action searchWindows = () => { HideMenu(); Native.SendKeys(Native.VK_LWIN, (ushort)'S'); };
-            var web = ResultRow(null, "", "Pesquisar “" + query + "” no Windows", "Arquivos, configurações e web", searchWindows, null);
+            var web = ResultRow(null, "", Lang.T(Lang.T("Pesquisar “" + query + "” no Windows", "Search Windows for “" + query + "”"), "Search Windows for “" + query + "”"), Lang.T("Arquivos, configurações e web", "Files, settings and the web"), searchWindows, null);
             web.Margin = new Thickness(0, 8, 0, 0);
             list.Children.Add(web);
             Paint();
@@ -933,21 +936,21 @@ namespace CrystalUI
             var sp = new StackPanel();
 
             var folders = new StackPanel();
-            var fh = Theme.Heading("Pastas", 14, true);
+            var fh = Theme.Heading(Lang.T("Pastas", "Folders"), 14, true);
             fh.Margin = new Thickness(2, 0, 0, 8);
             folders.Children.Add(fh);
             var fg = new UniformGrid { Columns = 3 };
-            fg.Children.Add(Folder("Documentos", "shell:Personal", ""));
+            fg.Children.Add(Folder(Lang.T("Documentos", "Documents"), "shell:Personal", ""));
             fg.Children.Add(Folder("Downloads", "shell:Downloads", ""));
-            fg.Children.Add(Folder("Imagens", "shell:My Pictures", ""));
-            fg.Children.Add(Folder("Músicas", "shell:My Music", ""));
-            fg.Children.Add(Folder("Vídeos", "shell:My Video", ""));
-            fg.Children.Add(Folder("Área de trabalho", "shell:Desktop", ""));
+            fg.Children.Add(Folder(Lang.T("Imagens", "Pictures"), "shell:My Pictures", ""));
+            fg.Children.Add(Folder(Lang.T("Músicas", "Music"), "shell:My Music", ""));
+            fg.Children.Add(Folder(Lang.T("Vídeos", "Videos"), "shell:My Video", ""));
+            fg.Children.Add(Folder(Lang.T("Área de trabalho", "Desktop"), "shell:Desktop", ""));
             folders.Children.Add(fg);
             sp.Children.Add(Card(folders, new Thickness(0, 0, 0, 12)));
 
             var pc = new StackPanel();
-            var ph = Theme.Heading("Este computador", 14, true);
+            var ph = Theme.Heading(Lang.T("Este computador", "This PC"), 14, true);
             ph.Margin = new Thickness(2, 0, 0, 12);
             pc.Children.Add(ph);
             try
@@ -957,7 +960,7 @@ namespace CrystalUI
                 if (d.IsReady)
                 {
                     double used = 1 - (double)d.AvailableFreeSpace / d.TotalSize;
-                    pc.Children.Add(Meter("", "Disco (" + sysDrive.TrimEnd('\\') + ")", Gb(d.AvailableFreeSpace) + " livres de " + Gb(d.TotalSize), used));
+                    pc.Children.Add(Meter("", Lang.T("Disco (", "Disk (") + sysDrive.TrimEnd('\\') + ")", Gb(d.AvailableFreeSpace) + Lang.T(" livres de ", " free of ") + Gb(d.TotalSize), used));
                 }
             }
             catch { }
@@ -965,13 +968,13 @@ namespace CrystalUI
             if (GlobalMemoryStatusEx(ref mem) && mem.ullTotalPhys > 0)
             {
                 ulong usedMem = mem.ullTotalPhys - mem.ullAvailPhys;
-                pc.Children.Add(Meter("", "Memória", Gb((long)usedMem) + " de " + Gb((long)mem.ullTotalPhys) + " em uso", (double)usedMem / mem.ullTotalPhys));
+                pc.Children.Add(Meter("", Lang.T("Memória", "Memory"), Gb((long)usedMem) + Lang.T(" de ", " of ") + Gb((long)mem.ullTotalPhys) + Lang.T(" em uso", " used"), (double)usedMem / mem.ullTotalPhys));
             }
             Native.SYSTEM_POWER_STATUS ps;
             if (Native.GetSystemPowerStatus(out ps) && ps.BatteryFlag != 128 && ps.BatteryFlag != 255 && ps.BatteryLifePercent <= 100)
             {
                 bool charging = ps.ACLineStatus == 1;
-                pc.Children.Add(Meter(charging ? "" : "", "Bateria", ps.BatteryLifePercent + "%" + (charging ? " · carregando" : ""), ps.BatteryLifePercent / 100.0, true));
+                pc.Children.Add(Meter(charging ? "" : "", Lang.T("Bateria", "Battery"), ps.BatteryLifePercent + "%" + (charging ? Lang.T(" · carregando", " · charging") : ""), ps.BatteryLifePercent / 100.0, true));
             }
             var up = TimeSpan.FromMilliseconds(GetTickCount64());
             var upText = up.TotalDays >= 1 ? (int)up.TotalDays + " d " + up.Hours + " h" : up.Hours > 0 ? up.Hours + " h " + up.Minutes + " min" : up.Minutes + " min";
@@ -980,7 +983,7 @@ namespace CrystalUI
             var upg = Theme.Glyph("", 13, Theme.Muted);
             upg.Margin = new Thickness(0, 1, 8, 0);
             upl.Children.Add(upg);
-            upl.Children.Add(Theme.Label("Ligado há", 12.5, Theme.Muted));
+            upl.Children.Add(Theme.Label(Lang.T("Ligado há", "Up for"), 12.5, Theme.Muted));
             upRow.Children.Add(upl);
             var upv = Theme.Label(upText, 12.5, Theme.Text);
             upv.HorizontalAlignment = HorizontalAlignment.Right;
@@ -988,7 +991,7 @@ namespace CrystalUI
             pc.Children.Add(upRow);
             var pcCard = Card(pc, new Thickness(0));
             pcCard.Cursor = Cursors.Hand;
-            pcCard.ToolTip = Theme.MakeToolTip("Abrir o Gerenciador de Tarefas");
+            pcCard.ToolTip = Theme.MakeToolTip(Lang.T("Abrir o Gerenciador de Tarefas", "Open Task Manager"));
             pcCard.MouseLeftButtonUp += (s, e) => { e.Handled = true; HideMenu(); Shell.Run("taskmgr.exe"); };
             sp.Children.Add(pcCard);
             return sp;
@@ -1064,13 +1067,13 @@ namespace CrystalUI
         void PowerMenu(UIElement anchor)
         {
             var f = NewFlyout(anchor, 230);
-            f.AddItem("Bloquear", () => { HideMenu(); Native.LockWorkStation(); }, glyph: "");
-            f.AddItem("Suspender", () => { HideMenu(); Native.SetSuspendState(false, false, false); }, glyph: "");
-            f.AddItem("Reiniciar", () => { HideMenu(); Shell.Run("shutdown.exe", "/r /t 0"); }, glyph: "");
-            f.AddItem("Desligar", () => { HideMenu(); Shell.Run("shutdown.exe", "/s /hybrid /t 0"); }, glyph: "");
-            f.AddItem("Sair da conta", () => { HideMenu(); Native.ExitWindowsEx(0, 0); }, glyph: "");
+            f.AddItem(Lang.T("Bloquear", "Lock"), () => { HideMenu(); Native.LockWorkStation(); }, glyph: "");
+            f.AddItem(Lang.T("Suspender", "Sleep"), () => { HideMenu(); Native.SetSuspendState(false, false, false); }, glyph: "");
+            f.AddItem(Lang.T("Reiniciar", "Restart"), () => { HideMenu(); Shell.Run("shutdown.exe", "/r /t 0"); }, glyph: "");
+            f.AddItem(Lang.T("Desligar", "Shut down"), () => { HideMenu(); Shell.Run("shutdown.exe", "/s /hybrid /t 0"); }, glyph: "");
+            f.AddItem(Lang.T("Sair da conta", "Sign out"), () => { HideMenu(); Native.ExitWindowsEx(0, 0); }, glyph: "");
             f.AddSeparator();
-            f.AddItem("Abrir o Iniciar do Windows", OpenWindowsStart, glyph: "");
+            f.AddItem(Lang.T("Abrir o Iniciar do Windows", "Open Windows Start"), OpenWindowsStart, glyph: "");
             f.Show();
         }
 
@@ -1084,7 +1087,7 @@ namespace CrystalUI
             }
             catch { }
             var n = Environment.UserName;
-            return string.IsNullOrEmpty(n) ? "Usuário" : n;
+            return string.IsNullOrEmpty(n) ? Lang.T("Usuário", "User") : n;
         }
 
         // Actions
@@ -1121,7 +1124,7 @@ namespace CrystalUI
             cfg.StartPins = new List<Pin>();
             foreach (var p in cfg.Pins) cfg.StartPins.Add(new Pin { Name = p.Name, Path = p.Path, Target = p.Target, Aumid = p.Aumid, Args = p.Args });
             const string settings = "windows.immersivecontrolpanel_cw5n1h2txyewy!microsoft.windows.immersivecontrolpanel";
-            cfg.StartPins.Add(new Pin { Name = "Configurações", Path = "shell:AppsFolder\\" + settings, Aumid = settings });
+            cfg.StartPins.Add(new Pin { Name = Lang.T("Configurações", "Settings"), Path = "shell:AppsFolder\\" + settings, Aumid = settings });
             cfg.Save();
         }
     }

@@ -53,6 +53,8 @@ namespace CrystalUI
         public bool ShowClock { get; set; }
         public bool ShowDate { get; set; }
 
+        public string Language { get; set; }       // auto | en | pt
+
         // start menu
         public bool CustomStart { get; set; }      // the start button opens CrystalUI's own menu
         public bool WinKeyStart { get; set; }      // ... and so does the Windows key
@@ -73,6 +75,7 @@ namespace CrystalUI
             ReserveSpace = false;
             CustomStart = true;
             WinKeyStart = true;
+            Language = "auto";
             ResetLook();
             ShowSearch = ShowTray = ShowNetwork = ShowVolume = ShowBattery = ShowClock = ShowDate = true;
         }
@@ -119,6 +122,7 @@ namespace CrystalUI
                 FullWidth = full;
                 StyleVersion = CurrentStyle;
             }
+            if (Language != "en" && Language != "pt") Language = "auto";
             if (Style != "bar") Style = "dock";
             if (Style == "dock") FullWidth = false; // a dock floats
             if (Blur != "none" && Blur != "soft") Blur = "strong";

@@ -148,7 +148,7 @@ namespace CrystalUI
 
             string text = g.Name ?? "";
             if (g.Windows.Count == 1 && !string.Equals(g.Windows[0].Title, text, StringComparison.Ordinal)) text = g.Windows[0].Title;
-            else if (g.Windows.Count > 1) text = g.Name + "  (" + g.Windows.Count + " janelas)";
+            else if (g.Windows.Count > 1) text = g.Name + "  (" + g.Windows.Count + Lang.T(Lang.T(" janelas)", " windows)"), " windows)");
             Label = dock ? (g.Name ?? text) : text;
             if (tip != null) tip.Content = text;
         }

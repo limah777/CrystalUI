@@ -77,6 +77,7 @@ namespace CrystalUI
 
         public static void Apply(Config c)
         {
+            Lang.Use(c.Language);
             Animate = c.Animations;
             Text = B(Tokens.TextPrimary);
             Muted = B(Tokens.TextSecondary);
@@ -581,7 +582,7 @@ namespace CrystalUI
         public AccentPicker(string selected)
         {
             Orientation = Orientation.Horizontal;
-            foreach (var pair in new[] { new[] { "ice", "Ciano gelo" }, new[] { "amber", "Âmbar" }, new[] { "mint", "Verde-menta" } })
+            foreach (var pair in new[] { new[] { "ice", Lang.T("Ciano gelo", "Ice cyan") }, new[] { "amber", Lang.T("Âmbar", "Amber") }, new[] { "mint", Lang.T("Verde-menta", "Mint") } })
             {
                 string id = pair[0];
                 var swatch = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(7), Background = Theme.Solid(Tokens.AccentFor(id)) };

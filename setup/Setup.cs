@@ -24,7 +24,7 @@ namespace CrystalSetup
 {
     static class Setup
     {
-        public const string Version = "2.1.0";
+        public const string Version = "2.2.0";
         public const string Repo = "https://github.com/limah777/CrystalUI";
         const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\CrystalUI";
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
