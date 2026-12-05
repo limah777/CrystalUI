@@ -150,7 +150,7 @@ namespace CrystalUI
             if (!string.IsNullOrEmpty(demo))
             {
                 var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-                t.Tick += (s, a) => { t.Stop(); if (demo == "switcher") Switcher.Demo(); else if (demo == "volume") Osd.Demo(); else if (demo == "zoom") Dock.DemoZoom(); };
+                t.Tick += (s, a) => { t.Stop(); if (demo == "switcher") Switcher.Demo(); else if (demo == "volume") Osd.Demo(); };
                 t.Start();
             }
             Dispatcher.BeginInvoke(new Action(() => AppCatalog.Refresh(Dispatcher)), DispatcherPriority.ApplicationIdle);

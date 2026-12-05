@@ -469,12 +469,6 @@ namespace CrystalUI
                     "The volume keys show a glass pop-up instead of the Windows one. Brightness shows when the screen reports a change."),
                 cfg.VolumeOsd, v => cfg.VolumeOsd = v);
 
-            g = Group(p, Lang.T("Janelas", "Windows"));
-            Toggle(g, Lang.T("Abrir saindo da dock", "Open out of the dock"),
-                Lang.T("Quando um app abre ou volta de minimizado, um quadro de vidro cresce do ícone na dock até a janela.",
-                    "When an app opens or comes back from minimized, a glass frame grows from its dock icon into the window."),
-                cfg.LaunchZoom, v => cfg.LaunchZoom = v);
-
             g = Group(p, Lang.T("Widgets na área de trabalho", "Desktop widgets"));
             Toggle(g, Lang.T("Mostrar widgets", "Show widgets"),
                 Lang.T("Cartões de vidro sobre o papel de parede, sempre atrás das janelas.", "Glass cards on the wallpaper, always behind your windows."),
