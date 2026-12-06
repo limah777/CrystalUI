@@ -141,6 +141,74 @@ namespace CrystalUI
 
         static void Raise() { if (Changed != null) Changed(); }
 
+        // The site's own icon, fetched from the site and kept in %LOCALAPPDATA%\CrystalUI\icons.
+        // Nothing ships in the repo; ChatGPT's icon path changes, so it's read from the page.
+        public static void LoadIcon(string provider, Action<ImageSource> done)
+        {
+            var ui = Application.Current.Dispatcher;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                byte[] bytes = null;
+                try
+                {
+                    var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrystalUI", "icons");
+                    Directory.CreateDirectory(dir);
+                    var file = Path.Combine(dir, provider + ".png");
+                    bool fresh = File.Exists(file) && (DateTime.Now - File.GetLastWriteTime(file)).TotalDays < 14;
+                    if (!fresh)
+                    {
+                        try
+                        {
+                            var got = Download(provider);
+                            if (IsPng(got)) File.WriteAllBytes(file, got);
+                        }
+                        catch (Exception ex) { Log.Write("ai icon: " + ex.Message); }
+                    }
+                    if (File.Exists(file)) bytes = File.ReadAllBytes(file);
+                }
+                catch (Exception ex) { Log.Write("ai icon: " + ex.Message); }
+                if (!IsPng(bytes)) return;
+                ui.BeginInvoke(new Action(() =>
+                {
+                    try
+                    {
+                        var img = new System.Windows.Media.Imaging.BitmapImage();
+                        img.BeginInit();
+                        img.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                        img.DecodePixelWidth = 64;
+                        img.StreamSource = new MemoryStream(bytes);
+                        img.EndInit();
+                        img.Freeze();
+                        done(img);
+                    }
+                    catch { }
+                }));
+            });
+        }
+
+        static byte[] Download(string provider)
+        {
+            System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
+            using (var web = new System.Net.WebClient())
+            {
+                web.Headers[System.Net.HttpRequestHeader.UserAgent] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+                if (provider != "chatgpt") return web.DownloadData("https://claude.ai/apple-touch-icon.png");
+                var html = web.DownloadString("https://chatgpt.com/");
+                var m = System.Text.RegularExpressions.Regex.Match(html, "<link[^>]*rel=\"apple-touch-icon\"[^>]*href=\"([^\"]+)\"");
+                if (!m.Success) m = System.Text.RegularExpressions.Regex.Match(html, "<link[^>]*rel=\"icon\"[^>]*href=\"([^\"]+\\.png)\"");
+                if (!m.Success) return null;
+                var url = new Uri(new Uri("https://chatgpt.com/"), System.Net.WebUtility.HtmlDecode(m.Groups[1].Value));
+                if (url.Scheme != "https") return null;
+                web.Headers[System.Net.HttpRequestHeader.UserAgent] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+                return web.DownloadData(url);
+            }
+        }
+
+        static bool IsPng(byte[] b)
+        {
+            return b != null && b.Length > 8 && b.Length < 2 * 1024 * 1024 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47;
+        }
+
         // "até 17:40" today, "qui 09:00" another day
         public static string ResetText(DateTime? at)
         {

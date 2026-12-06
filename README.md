@@ -25,7 +25,7 @@ CrystalUI hides the Windows taskbar and puts a floating dock in its place.
 - **Bar chips**, under Settings > Appearance > Bar items:
   - **Now playing**: whatever Spotify, your browser or any player is playing. Click to play/pause, right-click for previous and next.
   - **Processor**: CPU usage, every 2 seconds.
-  - **AI plan limit**: how much of your Claude or ChatGPT limit you've used, and when it resets. You sign in on the site itself inside a CrystalUI window, so CrystalUI never sees your password. The session lives in a temporary browser profile that is deleted when you sign out or quit, so you sign in again each time. It reads the same numbers the site's own usage page shows, through endpoints that aren't a public API, so it can stop working if the site changes. ChatGPT only reports its Codex limits this way.
+  - **AI plan limit**: how much of your Claude or ChatGPT limit you've used, and when it resets. You sign in on the site itself inside a CrystalUI window, so CrystalUI never sees your password. The session lives in a temporary browser profile that is deleted when you sign out or quit, so you sign in again each time. It reads the same numbers the site's own usage page shows, through endpoints that aren't a public API, so it can stop working if the site changes. ChatGPT only reports its Codex limits this way. The chip shows the site's own icon, downloaded from claude.ai or chatgpt.com and kept in `%LOCALAPPDATA%\CrystalUI\icons`; no logo ships with CrystalUI.
 - **The rest of Windows**, each one optional under Settings > Windows:
   - **Alt+Tab** with live previews of every window.
   - **Volume and brightness pop-up** in the same glass, instead of the Windows one.

@@ -1214,9 +1214,23 @@ namespace CrystalUI
             rightPanel.Children.Add(mediaChip);
 
             aiChip = new Chip(h, font, 130) { Visibility = Visibility.Collapsed };
+            // the site's logo inside a ring that fills as the session is used
             aiRing = new Ring();
-            aiChip.Lead.Child = aiRing;
+            double lead = aiChip.Lead.Width = aiChip.Lead.Height = Math.Round(aiChip.Pill.Height * 0.8);
+            aiLogo = new Border
+            {
+                Width = Math.Round(lead * 0.6),
+                Height = Math.Round(lead * 0.6),
+                CornerRadius = new CornerRadius(Math.Round(lead * 0.3)),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var leadGrid = new Grid();
+            leadGrid.Children.Add(aiRing);
+            leadGrid.Children.Add(aiLogo);
+            aiChip.Lead.Child = leadGrid;
             aiChip.Lead.Margin = new Thickness(2, 0, 0, 0);
+            aiLogoFor = null;
             aiChip.Clicked += b =>
             {
                 if (AiUsage.State == AiState.Ready) ShowAiMenu();
@@ -1271,6 +1285,8 @@ namespace CrystalUI
         MediaInfo lastMedia;
         byte[] shownArt;
         Ring aiRing;
+        Border aiLogo;
+        string aiLogoFor;
         Spark cpuSpark;
 
         static Brush Cover(byte[] bytes)
@@ -1336,6 +1352,20 @@ namespace CrystalUI
             var st = AiUsage.State;
             aiChip.Visibility = st == AiState.Off ? Visibility.Collapsed : Visibility.Visible;
             if (st == AiState.Off) return;
+            if (aiLogoFor != AiUsage.Provider)
+            {
+                aiLogoFor = AiUsage.Provider;
+                aiLogo.Background = null;
+                string want = aiLogoFor;
+                var target = aiLogo;
+                AiUsage.LoadIcon(want, img =>
+                {
+                    if (target != aiLogo || aiLogoFor != want) return;
+                    var b = new ImageBrush(img) { Stretch = Stretch.UniformToFill };
+                    b.Freeze();
+                    aiLogo.Background = b;
+                });
+            }
             aiChip.Title.Foreground = Theme.Text;
             aiRing.Stroke = Theme.Accent;
             aiRing.Value = 0;
