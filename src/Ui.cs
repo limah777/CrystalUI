@@ -632,33 +632,3 @@ namespace CrystalUI
     }
 }
 
-namespace CrystalUI
-{
-    // A wider bar item: a small colored tile, a bold first line and a muted second line.
-    internal class Chip : DockButton
-    {
-        public readonly Border Tile;
-        public readonly TextBlock Title, Sub;
-
-        public Chip(double height, double fontSize, double maxText = 150) : base(null, double.NaN, height)
-        {
-            double t = Math.Round(height * 0.62);
-            Tile = new Border { Width = t, Height = t, CornerRadius = new CornerRadius(Math.Round(t * 0.3)), VerticalAlignment = VerticalAlignment.Center };
-            Title = Theme.Label("", fontSize, Theme.Text, true);
-            Sub = Theme.Label("", Math.Max(10, fontSize - 2), Theme.Muted);
-            foreach (var tb in new[] { Title, Sub })
-            {
-                tb.TextWrapping = TextWrapping.NoWrap;
-                tb.TextTrimming = TextTrimming.CharacterEllipsis;
-                tb.MaxWidth = maxText;
-            }
-            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
-            text.Children.Add(Title);
-            text.Children.Add(Sub);
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(5, 0, 12, 0) };
-            row.Children.Add(Tile);
-            row.Children.Add(text);
-            Child = row;
-        }
-    }
-}

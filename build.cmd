@@ -41,7 +41,7 @@ if errorlevel 1 exit /b 1
   -resource:"%FONTS%\Manrope-Bold.ttf",Manrope-Bold.ttf -resource:"%FONTS%\Manrope-SemiBold.ttf",Manrope-SemiBold.ttf ^
   -resource:"%WVCORE%",WebView2.Core.dll -resource:"%WVLOADER%",WebView2Loader.dll ^
   %REFS% -r:"%WVCORE%" -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Web.Extensions.dll" -r:"%FW%\System.Management.dll" -r:"%FW%\System.Runtime.dll" ^
-  -r:"%WINDIR%\System32\WinMetadata\Windows.Foundation.winmd" -r:"%WINDIR%\System32\WinMetadata\Windows.Media.winmd" "%ROOT%src\*.cs"
+  -r:"%WINDIR%\System32\WinMetadata\Windows.Foundation.winmd" -r:"%WINDIR%\System32\WinMetadata\Windows.Media.winmd" -r:"%WINDIR%\System32\WinMetadata\Windows.Storage.winmd" "%ROOT%src\*.cs"
 if errorlevel 1 exit /b 1
 echo OK: bin\CrystalUI.exe
 

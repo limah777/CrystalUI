@@ -1206,7 +1206,6 @@ namespace CrystalUI
         void BuildChips(double h, double font)
         {
             mediaChip = new Chip(h, font, 150) { Visibility = Vis(cfg.ChipMedia) };
-            mediaChip.Tile.Child = Theme.Glyph("\uE8D6", Math.Round(h * 0.3), Theme.Accent);
             mediaChip.Clicked += b =>
             {
                 if (b == MouseButton.Left) Media.Send(0, () => Dispatcher.BeginInvoke(new Action(PollMedia)));
@@ -1215,7 +1214,9 @@ namespace CrystalUI
             rightPanel.Children.Add(mediaChip);
 
             aiChip = new Chip(h, font, 130) { Visibility = Visibility.Collapsed };
-            aiChip.Tile.Child = new TextBlock { Text = "\u2733", FontSize = Math.Round(h * 0.32), Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            aiRing = new Ring();
+            aiChip.Lead.Child = aiRing;
+            aiChip.Lead.Margin = new Thickness(2, 0, 0, 0);
             aiChip.Clicked += b =>
             {
                 if (AiUsage.State == AiState.Ready) ShowAiMenu();
@@ -1224,8 +1225,9 @@ namespace CrystalUI
             rightPanel.Children.Add(aiChip);
 
             cpuChip = new Chip(h, font, 80) { Visibility = Vis(cfg.ChipCpu) };
-            cpuChip.Tile.Child = Theme.Glyph("\uE9D9", Math.Round(h * 0.3), Theme.Accent);
-            cpuChip.Tile.Background = Theme.Solid(Theme.WithA(Theme.AccentColor, 0.16));
+            cpuSpark = new Spark();
+            cpuChip.Lead.Width = Math.Round(cpuChip.Lead.Height * 1.5);
+            cpuChip.Lead.Child = cpuSpark;
             cpuChip.Title.Text = "–";
             cpuChip.Sub.Text = Lang.T("Processador", "CPU");
             cpuChip.Clicked += b => { if (b == MouseButton.Left) Shell.Run("taskmgr.exe"); };
@@ -1248,6 +1250,7 @@ namespace CrystalUI
             {
                 double busy = Math.Max(0, Math.Min(1, 1 - (double)(idle - cpuIdle) / (total - cpuTotal)));
                 cpuChip.Title.Text = Math.Round(busy * 100) + "%";
+                cpuSpark.Add(busy);
             }
             cpuIdle = idle;
             cpuTotal = total;
@@ -1266,17 +1269,51 @@ namespace CrystalUI
         }
 
         MediaInfo lastMedia;
+        byte[] shownArt;
+        Ring aiRing;
+        Spark cpuSpark;
+
+        static Brush Cover(byte[] bytes)
+        {
+            if (bytes == null) return null;
+            try
+            {
+                var img = new System.Windows.Media.Imaging.BitmapImage();
+                img.BeginInit();
+                img.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                img.DecodePixelWidth = 96;
+                img.StreamSource = new System.IO.MemoryStream(bytes);
+                img.EndInit();
+                img.Freeze();
+                var b = new ImageBrush(img) { Stretch = Stretch.UniformToFill };
+                b.Freeze();
+                return b;
+            }
+            catch { return null; }
+        }
 
         void ShowMedia(MediaInfo m)
         {
             lastMedia = m;
             if (mediaChip == null) return;
             bool playing = m != null && m.Playing;
-            mediaChip.Title.Text = m != null ? m.Title : Lang.T("Nada tocando", "Nothing playing");
-            mediaChip.Sub.Text = m == null ? Lang.T("Toque uma música", "Play some music")
-                : !string.IsNullOrEmpty(m.Artist) ? m.Artist
-                : playing ? Lang.T("Tocando", "Playing") : Lang.T("Pausado", "Paused");
-            mediaChip.Tile.Background = playing ? Theme.Solid(Theme.WithA(Theme.AccentColor, 0.28)) : Theme.Track;
+            // nothing playing: just a quiet note, no placeholder text
+            mediaChip.Compact = m == null;
+            if (m != null)
+            {
+                mediaChip.Title.Text = m.Title;
+                mediaChip.Sub.Text = !string.IsNullOrEmpty(m.Artist) ? m.Artist + (playing ? "" : Lang.T(" · pausado", " · paused"))
+                    : playing ? Lang.T("Tocando", "Playing") : Lang.T("Pausado", "Paused");
+            }
+            if (m == null || m.Art != shownArt)
+            {
+                shownArt = m != null ? m.Art : null;
+                var cover = Cover(shownArt);
+                mediaChip.Lead.CornerRadius = new CornerRadius(5);
+                mediaChip.Lead.Background = cover;
+                mediaChip.Lead.Child = cover != null ? null : Theme.Glyph("", Math.Round(mediaChip.Lead.Height * 0.55), m == null ? Theme.Muted : Theme.Text);
+            }
+            mediaChip.Lead.Opacity = m != null && !playing ? 0.6 : 1;
             mediaChip.ToolTip = Theme.MakeToolTip(m == null ? Lang.T("Spotify, navegador ou qualquer player aparece aqui", "Spotify, your browser or any player shows up here")
                 : Lang.T("Clique para tocar/pausar · botão direito para mais", "Click to play/pause · right-click for more"));
         }
@@ -1299,17 +1336,19 @@ namespace CrystalUI
             var st = AiUsage.State;
             aiChip.Visibility = st == AiState.Off ? Visibility.Collapsed : Visibility.Visible;
             if (st == AiState.Off) return;
-            aiChip.Tile.Background = Theme.Solid(AiUsage.Provider == "chatgpt" ? Color.FromRgb(0x10, 0xA3, 0x7F) : Color.FromRgb(0xD9, 0x77, 0x57));
             aiChip.Title.Foreground = Theme.Text;
+            aiRing.Stroke = Theme.Accent;
+            aiRing.Value = 0;
             if (st == AiState.Ready)
             {
                 var used = AiUsage.Session;
                 aiChip.Title.Text = used != null ? Math.Round(used.Value) + "%" : AiUsage.Name;
-                if (used >= 90) aiChip.Title.Foreground = Theme.Solid(Color.FromRgb(0xFF, 0x6B, 0x6B));
-                else if (used >= 75) aiChip.Title.Foreground = Theme.Solid(Color.FromRgb(0xF5, 0xA6, 0x23));
+                if (used != null) aiRing.Value = used.Value / 100;
+                Brush warn = used >= 90 ? Theme.Solid(Color.FromRgb(0xFF, 0x6B, 0x6B)) : used >= 75 ? Theme.Solid(Color.FromRgb(0xF5, 0xA6, 0x23)) : null;
+                if (warn != null) { aiRing.Stroke = warn; aiChip.Title.Foreground = warn; }
                 var reset = AiUsage.ResetText(AiUsage.SessionReset);
                 aiChip.Sub.Text = used == null ? Lang.T("Conectado", "Connected")
-                    : Lang.T("Sessão", "Session") + (reset != null ? Lang.T(" · volta ", " · resets ") + reset : "");
+                    : AiUsage.Name + (reset != null ? Lang.T(" · volta ", " · resets ") + reset : "");
                 aiChip.ToolTip = Theme.MakeToolTip(AiTip());
                 return;
             }

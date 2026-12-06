@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Windows.Foundation;
 using Windows.Media.Control;
+using Windows.Storage.Streams;
 
 namespace CrystalUI
 {
@@ -9,6 +10,7 @@ namespace CrystalUI
     {
         public string Title, Artist;
         public bool Playing;
+        public byte[] Art; // album cover, when the player shares one
     }
 
     // Whatever Windows lists in its media flyout (Spotify, browsers, players).
@@ -48,7 +50,35 @@ namespace CrystalUI
                 var p = Wait(s.TryGetMediaPropertiesAsync());
                 if (p == null || string.IsNullOrEmpty(p.Title)) return null;
                 var status = s.GetPlaybackInfo().PlaybackStatus;
-                return new MediaInfo { Title = p.Title, Artist = p.Artist, Playing = status == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing };
+                string key = p.Title + "|" + p.Artist;
+                if (key != artKey)
+                {
+                    artKey = key;
+                    artBytes = p.Thumbnail != null ? ReadAll(p.Thumbnail) : null;
+                }
+                return new MediaInfo { Title = p.Title, Artist = p.Artist, Art = artBytes, Playing = status == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing };
+            }
+            catch { return null; }
+        }
+
+        static string artKey;
+        static byte[] artBytes;
+
+        static byte[] ReadAll(IRandomAccessStreamReference r)
+        {
+            try
+            {
+                using (var stream = Wait(r.OpenReadAsync()))
+                {
+                    if (stream.Size == 0 || stream.Size > 8 * 1024 * 1024) return null;
+                    using (var reader = new DataReader(stream))
+                    {
+                        uint n = Wait(reader.LoadAsync((uint)stream.Size));
+                        var bytes = new byte[n];
+                        reader.ReadBytes(bytes);
+                        return bytes;
+                    }
+                }
             }
             catch { return null; }
         }
