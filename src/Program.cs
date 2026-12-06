@@ -106,6 +106,7 @@ namespace CrystalUI
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
+            Embedded.Hook();
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
             AppDomain.CurrentDomain.UnhandledException += (s, a) =>
@@ -150,7 +151,7 @@ namespace CrystalUI
             if (!string.IsNullOrEmpty(demo))
             {
                 var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-                t.Tick += (s, a) => { t.Stop(); if (demo == "switcher") Switcher.Demo(); else if (demo == "volume") Osd.Demo(); };
+                t.Tick += (s, a) => { t.Stop(); if (demo == "switcher") Switcher.Demo(); else if (demo == "volume") Osd.Demo(); else if (demo == "ai") AiUsage.SignIn(); };
                 t.Start();
             }
             Dispatcher.BeginInvoke(new Action(() => AppCatalog.Refresh(Dispatcher)), DispatcherPriority.ApplicationIdle);
@@ -216,6 +217,7 @@ namespace CrystalUI
             Try("keys", () => SystemKeys.Apply(Config));
             Try("osd", () => Osd.Apply(Config));
             Try("widgets", () => DesktopWidgets.Apply(Config));
+            Try("ai", () => AiUsage.Apply(Config));
         }
 
         static void Try(string what, Action a)
@@ -245,6 +247,7 @@ namespace CrystalUI
             try { SystemKeys.Stop(); } catch { }
             try { Osd.Stop(); } catch { }
             try { DesktopWidgets.Stop(); } catch { }
+            try { AiUsage.Stop(); } catch { }
             try { if (saveTimer != null && saveTimer.IsEnabled) Config.Save(); } catch { }
             try { if (Dock != null) Dock.RemoveAppBar(); } catch { }
             TaskbarControl.Restore();

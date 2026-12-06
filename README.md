@@ -22,6 +22,10 @@ CrystalUI hides the Windows taskbar and puts a floating dock in its place.
 - **Dock**: big icons that magnify under the cursor, the app name above it, and a dot under running apps. There's a compact bar style too, if you prefer something closer to the Windows taskbar.
 - **Start menu**: a greeting, search across apps and recent files, pinned apps, recent files, quick folders and a small overview of your PC (disk, memory, battery, uptime). The Windows key opens it. The real Start menu is still one click away in the power menu.
 - **Everything you need from a taskbar**: pinning and drag to reorder, background (tray) apps, volume, network, battery, clock and date, auto-hide, and full-screen detection.
+- **Bar chips**, under Settings > Appearance > Bar items:
+  - **Now playing**: whatever Spotify, your browser or any player is playing. Click to play/pause, right-click for previous and next.
+  - **Processor**: CPU usage, every 2 seconds.
+  - **AI plan limit**: how much of your Claude or ChatGPT limit you've used, and when it resets. You sign in on the site itself inside a CrystalUI window, so CrystalUI never sees your password. The session lives in a temporary browser profile that is deleted when you sign out or quit, so you sign in again each time. It reads the same numbers the site's own usage page shows, through endpoints that aren't a public API, so it can stop working if the site changes. ChatGPT only reports its Codex limits this way.
 - **The rest of Windows**, each one optional under Settings > Windows:
   - **Alt+Tab** with live previews of every window.
   - **Volume and brightness pop-up** in the same glass, instead of the Windows one.
@@ -82,6 +86,7 @@ The project layout:
 - `src/` is the app.
   - All the UI is built in code (no XAML).
   - Colors, radii and type sizes live in `Ui.cs` under `Tokens`.
+- `lib/` is filled by the build: the [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) from nuget.org, embedded in `CrystalUI.exe` for the AI sign-in. It uses the WebView2 Runtime that comes with Windows 11.
 - `setup/` is the installer.
   - It's a small WPF app with `CrystalUI.exe` embedded.
 - `assets/` has the icon and the Manrope font.
@@ -107,7 +112,7 @@ O CrystalUI esconde a barra de tarefas do Windows e coloca uma dock flutuante no
 
 - **Dock**: ícones grandes que crescem sob o cursor, com o nome do app e um ponto nos apps abertos.
 - **Menu Iniciar**: pesquisa, fixados, arquivos recentes, pastas e um resumo do PC.
-- **Barra**: bandeja, volume, rede, bateria e relógio.
+- **Barra**: bandeja, volume, rede, bateria e relógio, mais chips de música tocando, uso do processador e limite do plano do Claude ou do ChatGPT (o login é feito no próprio site e nada fica salvo).
 - **O resto do Windows** (opcional, em Configurações > Windows): Alt+Tab com prévia das janelas, aviso de volume e brilho de vidro e widgets na área de trabalho (relógio, música, PC e clima).
 - **Leve e personalizável**.
 

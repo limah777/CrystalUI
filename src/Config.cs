@@ -51,6 +51,9 @@ namespace CrystalUI
         public bool ShowVolume { get; set; }
         public bool ShowBattery { get; set; }
         public bool ShowClock { get; set; }
+        public bool ChipMedia { get; set; }
+        public bool ChipCpu { get; set; }
+        public string AiUsage { get; set; }
         public bool ShowDate { get; set; }
 
         public string Language { get; set; }       // auto | en | pt
@@ -94,6 +97,8 @@ namespace CrystalUI
             WidgetSide = "right";
             ResetLook();
             ShowSearch = ShowTray = ShowNetwork = ShowVolume = ShowBattery = ShowClock = ShowDate = true;
+            ChipMedia = true;
+            AiUsage = "off";
         }
 
         public void ResetLook()
@@ -119,6 +124,7 @@ namespace CrystalUI
 
         void Normalize()
         {
+            if (AiUsage != "claude" && AiUsage != "chatgpt") AiUsage = "off";
             if (Pins == null) Pins = new List<Pin>();
             if (StyleVersion < CurrentStyle)
             {

@@ -23,9 +23,24 @@ set REFS=-r:"%FW%\mscorlib.dll" -r:"%FW%\System.dll" -r:"%FW%\System.Core.dll" -
 set FLAGS=-nologo -noconfig -nostdlib+ -target:winexe -platform:x64 -optimize+ -langversion:latest -nowarn:1701,1702 -win32manifest:"%ROOT%src\app.manifest" -win32icon:"%ICON%"
 
 if /i "%~1"=="setup" goto setup
+
+rem WebView2 SDK: the browser behind the Claude/ChatGPT sign-in, fetched once from nuget.org
+set "WV=1.0.4370.26"
+set "WVDIR=%ROOT%lib\webview2-%WV%"
+set "WVCORE=%WVDIR%\lib\net462\Microsoft.Web.WebView2.Core.dll"
+set "WVLOADER=%WVDIR%\runtimes\win-x64\native\WebView2Loader.dll"
+if exist "%WVCORE%" goto wvready
+if not exist "%WVDIR%" mkdir "%WVDIR%"
+"%WINDIR%\System32\curl.exe" -sSL -o "%WVDIR%\pkg.zip" "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/%WV%/microsoft.web.webview2.%WV%.nupkg"
+if errorlevel 1 exit /b 1
+"%WINDIR%\System32\tar.exe" -xf "%WVDIR%\pkg.zip" -C "%WVDIR%" lib/net462/Microsoft.Web.WebView2.Core.dll runtimes/win-x64/native/WebView2Loader.dll
+if errorlevel 1 exit /b 1
+:wvready
+
 "%CSC%" %FLAGS% -out:"%ROOT%bin\CrystalUI.exe" ^
   -resource:"%FONTS%\Manrope-Bold.ttf",Manrope-Bold.ttf -resource:"%FONTS%\Manrope-SemiBold.ttf",Manrope-SemiBold.ttf ^
-  %REFS% -r:"%FW%\System.Web.Extensions.dll" -r:"%FW%\System.Management.dll" -r:"%FW%\System.Runtime.dll" ^
+  -resource:"%WVCORE%",WebView2.Core.dll -resource:"%WVLOADER%",WebView2Loader.dll ^
+  %REFS% -r:"%WVCORE%" -r:"%FW%\System.Drawing.dll" -r:"%FW%\System.Web.Extensions.dll" -r:"%FW%\System.Management.dll" -r:"%FW%\System.Runtime.dll" ^
   -r:"%WINDIR%\System32\WinMetadata\Windows.Foundation.winmd" -r:"%WINDIR%\System32\WinMetadata\Windows.Media.winmd" "%ROOT%src\*.cs"
 if errorlevel 1 exit /b 1
 echo OK: bin\CrystalUI.exe

@@ -406,6 +406,12 @@ namespace CrystalUI
             Toggle(g, Lang.T("Mostrar bateria", "Show battery"), Lang.T("Só aparece em notebooks.", "Only shows up on laptops."), cfg.ShowBattery, v => cfg.ShowBattery = v);
             Toggle(g, Lang.T("Mostrar pesquisa", "Show search"), Lang.T("Botão de pesquisa do Windows.", "The Windows search button."), cfg.ShowSearch, v => cfg.ShowSearch = v);
             Toggle(g, Lang.T("Mostrar apps em segundo plano", "Show background apps"), Lang.T("Seta com os apps que estão na bandeja.", "Arrow with the apps sitting in the tray."), cfg.ShowTray, v => cfg.ShowTray = v);
+            Toggle(g, Lang.T("Música tocando", "Now playing"), Lang.T("Spotify, navegador ou qualquer player. Clique para tocar/pausar.", "Spotify, your browser or any player. Click to play/pause."), cfg.ChipMedia, v => cfg.ChipMedia = v, true);
+            Toggle(g, Lang.T("Uso do processador", "Processor usage"), Lang.T("Porcentagem da CPU, atualizada a cada 2 segundos.", "CPU percentage, every 2 seconds."), cfg.ChipCpu, v => cfg.ChipCpu = v, true);
+            Choice(g, Lang.T("Limite do plano de IA", "AI plan limit"),
+                Lang.T("Mostra quanto do limite você já usou. O login é feito no próprio site e nada fica salvo: ao fechar o CrystalUI, sai da conta.",
+                    "Shows how much of your limit is used. You sign in on the site itself and nothing is saved: quitting CrystalUI signs you out."),
+                cfg.AiUsage, v => cfg.AiUsage = v, true, "off", Lang.T("Desligado", "Off"), "claude", "Claude", "chatgpt", "ChatGPT");
         }
 
         void PageBehavior(Panel p)

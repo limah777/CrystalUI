@@ -65,6 +65,12 @@ namespace CrystalUI
         TextBlock volumeGlyph, netGlyph, batteryGlyph, timeText, dateText;
         ToolTip volumeTip, netTip, batteryTip, clockTip;
 
+        Chip mediaChip, aiChip, cpuChip;
+        bool mediaBusy;
+        long cpuIdle, cpuTotal;
+        Action aiHandler;
+        readonly DispatcherTimer chipTimer;
+
         readonly DispatcherTimer refreshTimer, safetyTimer, clockTimer, peekTimer, slideTimer, edgeTimer, leaveTimer;
         readonly List<IntPtr> winEventHooks = new List<IntPtr>();
         Native.WinEventProc winEventProc;
@@ -97,6 +103,10 @@ namespace CrystalUI
             safetyTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
             safetyTimer.Tick += (s, e) => Refresh();
             clockTimer = new DispatcherTimer();
+            chipTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+            chipTimer.Tick += (s, e) => UpdateChips();
+            aiHandler = () => Dispatcher.BeginInvoke(new Action(UpdateAi));
+            AiUsage.Changed += aiHandler;
             clockTimer.Tick += (s, e) => { UpdateClock(); UpdateBattery(); };
             peekTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             peekTimer.Tick += (s, e) => CheckPeek();
@@ -255,6 +265,7 @@ namespace CrystalUI
             rightPanel.Children.Add(Divider());
             double small = Layered ? Math.Round(ctl * 0.86) : Math.Round(Btn * 0.8);
             double glyph = Layered ? ctlIcon : Math.Round(IconSize * 0.6);
+            BuildChips(ctl, Layered ? Math.Max(12, Math.Min(14, Math.Round(IconSize * 0.3))) : Math.Max(11.5, Math.Round(IconSize * 0.52, 1)));
 
             trayBtn = new DockButton(Theme.Glyph("", glyph * 0.75, Theme.Muted), small, ctl) { ToolTip = Theme.MakeToolTip(Lang.T("Aplicativos em segundo plano", "Background apps")) };
             trayBtn.Clicked += b => { if (b == MouseButton.Left) ShowTray(); };
@@ -1191,6 +1202,150 @@ namespace CrystalUI
             clockTimer.Start();
         }
 
+        // Chips: what's playing, the AI plan limit, processor
+        void BuildChips(double h, double font)
+        {
+            mediaChip = new Chip(h, font, 150) { Visibility = Vis(cfg.ChipMedia) };
+            mediaChip.Tile.Child = Theme.Glyph("\uE8D6", Math.Round(h * 0.3), Theme.Accent);
+            mediaChip.Clicked += b =>
+            {
+                if (b == MouseButton.Left) Media.Send(0, () => Dispatcher.BeginInvoke(new Action(PollMedia)));
+                else if (b == MouseButton.Right) ShowMediaMenu();
+            };
+            rightPanel.Children.Add(mediaChip);
+
+            aiChip = new Chip(h, font, 130) { Visibility = Visibility.Collapsed };
+            aiChip.Tile.Child = new TextBlock { Text = "\u2733", FontSize = Math.Round(h * 0.32), Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            aiChip.Clicked += b =>
+            {
+                if (AiUsage.State == AiState.Ready) ShowAiMenu();
+                else if (b == MouseButton.Left) AiUsage.SignIn();
+            };
+            rightPanel.Children.Add(aiChip);
+
+            cpuChip = new Chip(h, font, 80) { Visibility = Vis(cfg.ChipCpu) };
+            cpuChip.Tile.Child = Theme.Glyph("\uE9D9", Math.Round(h * 0.3), Theme.Accent);
+            cpuChip.Tile.Background = Theme.Solid(Theme.WithA(Theme.AccentColor, 0.16));
+            cpuChip.Title.Text = "–";
+            cpuChip.Sub.Text = Lang.T("Processador", "CPU");
+            cpuChip.Clicked += b => { if (b == MouseButton.Left) Shell.Run("taskmgr.exe"); };
+            rightPanel.Children.Add(cpuChip);
+
+            ShowMedia(null);
+            UpdateAi();
+            UpdateChips();
+            if (cfg.ChipMedia || cfg.ChipCpu) chipTimer.Start(); else chipTimer.Stop();
+        }
+
+        void UpdateChips()
+        {
+            if (cfg.ChipMedia) PollMedia();
+            if (!cfg.ChipCpu) return;
+            long idle, kernel, user;
+            if (!Native.GetSystemTimes(out idle, out kernel, out user)) return;
+            long total = kernel + user;
+            if (cpuTotal > 0 && total > cpuTotal)
+            {
+                double busy = Math.Max(0, Math.Min(1, 1 - (double)(idle - cpuIdle) / (total - cpuTotal)));
+                cpuChip.Title.Text = Math.Round(busy * 100) + "%";
+            }
+            cpuIdle = idle;
+            cpuTotal = total;
+        }
+
+        // reading the media session can block for a moment: off the UI thread
+        void PollMedia()
+        {
+            if (mediaBusy) return;
+            mediaBusy = true;
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                var m = Media.Read();
+                Dispatcher.BeginInvoke(new Action(() => { mediaBusy = false; ShowMedia(m); }));
+            });
+        }
+
+        MediaInfo lastMedia;
+
+        void ShowMedia(MediaInfo m)
+        {
+            lastMedia = m;
+            if (mediaChip == null) return;
+            bool playing = m != null && m.Playing;
+            mediaChip.Title.Text = m != null ? m.Title : Lang.T("Nada tocando", "Nothing playing");
+            mediaChip.Sub.Text = m == null ? Lang.T("Toque uma música", "Play some music")
+                : !string.IsNullOrEmpty(m.Artist) ? m.Artist
+                : playing ? Lang.T("Tocando", "Playing") : Lang.T("Pausado", "Paused");
+            mediaChip.Tile.Background = playing ? Theme.Solid(Theme.WithA(Theme.AccentColor, 0.28)) : Theme.Track;
+            mediaChip.ToolTip = Theme.MakeToolTip(m == null ? Lang.T("Spotify, navegador ou qualquer player aparece aqui", "Spotify, your browser or any player shows up here")
+                : Lang.T("Clique para tocar/pausar · botão direito para mais", "Click to play/pause · right-click for more"));
+        }
+
+        void ShowMediaMenu()
+        {
+            var f = new Flyout(mediaChip, 240);
+            if (lastMedia == null) { f.AddHeader(Lang.T("Nada tocando agora.", "Nothing playing right now.")); f.Show(); return; }
+            f.AddHeader(lastMedia.Title + (string.IsNullOrEmpty(lastMedia.Artist) ? "" : " · " + lastMedia.Artist));
+            Action again = () => Dispatcher.BeginInvoke(new Action(PollMedia));
+            f.AddItem(Lang.T("Anterior", "Previous"), () => Media.Send(-1, again), glyph: "\uE892");
+            f.AddItem(lastMedia.Playing ? Lang.T("Pausar", "Pause") : Lang.T("Tocar", "Play"), () => Media.Send(0, again), glyph: lastMedia.Playing ? "\uE769" : "\uE768");
+            f.AddItem(Lang.T("Próxima", "Next"), () => Media.Send(1, again), glyph: "\uE893");
+            f.Show();
+        }
+
+        void UpdateAi()
+        {
+            if (aiChip == null) return;
+            var st = AiUsage.State;
+            aiChip.Visibility = st == AiState.Off ? Visibility.Collapsed : Visibility.Visible;
+            if (st == AiState.Off) return;
+            aiChip.Tile.Background = Theme.Solid(AiUsage.Provider == "chatgpt" ? Color.FromRgb(0x10, 0xA3, 0x7F) : Color.FromRgb(0xD9, 0x77, 0x57));
+            aiChip.Title.Foreground = Theme.Text;
+            if (st == AiState.Ready)
+            {
+                var used = AiUsage.Session;
+                aiChip.Title.Text = used != null ? Math.Round(used.Value) + "%" : AiUsage.Name;
+                if (used >= 90) aiChip.Title.Foreground = Theme.Solid(Color.FromRgb(0xFF, 0x6B, 0x6B));
+                else if (used >= 75) aiChip.Title.Foreground = Theme.Solid(Color.FromRgb(0xF5, 0xA6, 0x23));
+                var reset = AiUsage.ResetText(AiUsage.SessionReset);
+                aiChip.Sub.Text = used == null ? Lang.T("Conectado", "Connected")
+                    : Lang.T("Sessão", "Session") + (reset != null ? Lang.T(" · volta ", " · resets ") + reset : "");
+                aiChip.ToolTip = Theme.MakeToolTip(AiTip());
+                return;
+            }
+            aiChip.Title.Text = AiUsage.Name;
+            aiChip.Sub.Text = st == AiState.Connecting ? Lang.T("Entrando…", "Signing in…")
+                : st == AiState.Failed ? (AiUsage.Error ?? Lang.T("Erro", "Error"))
+                : Lang.T("Clique para entrar", "Click to sign in");
+            aiChip.ToolTip = Theme.MakeToolTip(Lang.T("O login é feito no site e não fica salvo: ao fechar o CrystalUI, sai da conta.",
+                "You sign in on the site itself and nothing is saved: quitting CrystalUI signs you out."));
+        }
+
+        string AiTip()
+        {
+            var lines = new List<string>();
+            if (AiUsage.Session != null)
+                lines.Add(Lang.T("Sessão (5 h): ", "Session (5 h): ") + Math.Round(AiUsage.Session.Value) + Lang.T("% usado", "% used")
+                    + (AiUsage.SessionReset != null ? Lang.T(" · volta ", " · resets ") + AiUsage.ResetText(AiUsage.SessionReset) : ""));
+            if (AiUsage.Week != null)
+                lines.Add(Lang.T("Semana: ", "Week: ") + Math.Round(AiUsage.Week.Value) + Lang.T("% usado", "% used")
+                    + (AiUsage.WeekReset != null ? Lang.T(" · volta ", " · resets ") + AiUsage.ResetText(AiUsage.WeekReset) : ""));
+            if (lines.Count == 0) lines.Add(Lang.T("Conectado, mas o site não informou o limite.", "Connected, but the site didn't report a limit."));
+            return string.Join("\n", lines);
+        }
+
+        void ShowAiMenu()
+        {
+            var f = new Flyout(aiChip, 280);
+            f.AddHeader(AiUsage.Name);
+            f.AddHeader(AiTip());
+            f.AddSeparator();
+            f.AddItem(Lang.T("Atualizar agora", "Refresh now"), AiUsage.Refresh, glyph: "\uE72C");
+            f.AddItem(Lang.T("Abrir o site", "Open the site"), () => Shell.Run(AiUsage.Site), glyph: "\uE774");
+            f.AddItem(Lang.T("Sair da conta", "Sign out"), AiUsage.SignOut, glyph: "\uE7E8");
+            f.Show();
+        }
+
         // Dock menu
         void ShowDockMenu(UIElement anchor)
         {
@@ -1214,7 +1369,8 @@ namespace CrystalUI
 
         protected override void OnClosed(EventArgs e)
         {
-            foreach (var t in new[] { refreshTimer, safetyTimer, clockTimer, peekTimer, slideTimer, edgeTimer, leaveTimer }) t.Stop();
+            foreach (var t in new[] { refreshTimer, safetyTimer, clockTimer, peekTimer, slideTimer, edgeTimer, leaveTimer, chipTimer }) t.Stop();
+            if (aiHandler != null) AiUsage.Changed -= aiHandler;
             foreach (var h in winEventHooks) if (h != IntPtr.Zero) Native.UnhookWinEvent(h);
             if (audioHandler != null) audio.Changed -= audioHandler;
             if (netAddrHandler != null) NetworkChange.NetworkAddressChanged -= netAddrHandler;
