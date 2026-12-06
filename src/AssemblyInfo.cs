@@ -7,6 +7,6 @@ using System.Windows;
 [assembly: AssemblyTitle("CrystalUI")]
 [assembly: AssemblyProduct("CrystalUI")]
 [assembly: AssemblyDescription("A light, floating taskbar for Windows")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.1.0.0")]
+[assembly: AssemblyFileVersion("3.1.0.0")]
 [assembly: ThemeInfo(ResourceDictionaryLocation.None, ResourceDictionaryLocation.None)]
