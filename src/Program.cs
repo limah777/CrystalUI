@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -151,7 +152,16 @@ namespace CrystalUI
             if (!string.IsNullOrEmpty(demo))
             {
                 var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-                t.Tick += (s, a) => { t.Stop(); if (demo == "switcher") Switcher.Demo(); else if (demo == "volume") Osd.Demo(); else if (demo == "ai") AiUsage.SignIn(); };
+                // several at once: CRYSTALUI_DEMO=chips,switcher
+                var parts = new List<string>(demo.Split(','));
+                t.Tick += (s, a) =>
+                {
+                    t.Stop();
+                    if (parts.Contains("chips")) Dock.DemoChips();
+                    if (parts.Contains("ai")) AiUsage.SignIn();
+                    if (parts.Contains("volume")) Osd.Demo();
+                    if (parts.Contains("switcher")) Switcher.Demo();
+                };
                 t.Start();
             }
             Dispatcher.BeginInvoke(new Action(() => AppCatalog.Refresh(Dispatcher)), DispatcherPriority.ApplicationIdle);

@@ -37,10 +37,14 @@ Clicking an app that lives in the tray brings its window back instead of startin
 
 <p align="center">
   <img src="docs/screenshots/start.png" width="49%" alt="Start menu">
-  <img src="docs/screenshots/dock.png" width="49%" alt="Dock magnification">
+  <img src="docs/screenshots/dock.png" width="49%" alt="Dock with the music, Claude and CPU chips">
 </p>
 <p align="center">
-  <img src="docs/screenshots/settings.png" width="70%" alt="Settings">
+  <img src="docs/screenshots/switcher.png" width="49%" alt="Alt+Tab with live previews">
+  <img src="docs/screenshots/widgets.png" width="49%" alt="Desktop widgets">
+</p>
+<p align="center">
+  <img src="docs/screenshots/settings.png" width="70%" alt="Settings, Windows page">
 </p>
 
 ## Install

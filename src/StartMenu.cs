@@ -1079,6 +1079,9 @@ namespace CrystalUI
 
         static string UserName()
         {
+            // CRYSTALUI_DEMO_NAME: a stand-in name for screenshots
+            var demo = Environment.GetEnvironmentVariable("CRYSTALUI_DEMO_NAME");
+            if (!string.IsNullOrEmpty(demo)) return demo;
             try
             {
                 var sb = new StringBuilder(256);

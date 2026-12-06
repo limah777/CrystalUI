@@ -111,6 +111,13 @@ namespace CrystalUI
         bool Open(int dir)
         {
             windows = WindowTracker.Enumerate();
+            // CRYSTALUI_SWITCHER_ONLY=notepad;calc: screenshots list only these apps, so nothing private shows
+            var only = Environment.GetEnvironmentVariable("CRYSTALUI_SWITCHER_ONLY");
+            if (!string.IsNullOrEmpty(only))
+            {
+                var names = only.ToLowerInvariant().Split(';');
+                windows = windows.FindAll(w => w.Exe != null && Array.Exists(names, n => n.Length > 0 && System.IO.Path.GetFileNameWithoutExtension(w.Exe).ToLowerInvariant().Contains(n)));
+            }
             if (windows.Count == 0) return false;
             Theme.Apply(App.Config);
             Build();

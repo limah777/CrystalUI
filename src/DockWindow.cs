@@ -1271,8 +1271,32 @@ namespace CrystalUI
         }
 
         // reading the media session can block for a moment: off the UI thread
+        // CRYSTALUI_DEMO=chips: sample song and usage for promo shots, nothing real is read
+        bool demoChips;
+
+        public void DemoChips()
+        {
+            demoChips = true;
+            var cover = new DrawingVisual();
+            using (var dc = cover.RenderOpen())
+            {
+                dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0x0E, 0x6E, 0x7A), Color.FromRgb(0xE8, 0x9A, 0x3C), 45), null, new Rect(0, 0, 96, 96));
+                dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(0x90, 0x08, 0x10, 0x14)), null, new Point(48, 48), 26, 26);
+                dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(0xC0, 0xFF, 0xFF, 0xFF)), null, new Point(48, 48), 5, 5);
+            }
+            var bmp = new System.Windows.Media.Imaging.RenderTargetBitmap(96, 96, 96, 96, PixelFormats.Pbgra32);
+            bmp.Render(cover);
+            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));
+            byte[] art;
+            using (var ms = new System.IO.MemoryStream()) { enc.Save(ms); art = ms.ToArray(); }
+            ShowMedia(new MediaInfo { Title = "Midnight Drive", Artist = "Lo-fi Cafe", Playing = true, Art = art });
+            AiUsage.Demo(42, DateTime.Now.AddHours(2).AddMinutes(13));
+        }
+
         void PollMedia()
         {
+            if (demoChips) return;
             if (mediaBusy) return;
             mediaBusy = true;
             System.Threading.ThreadPool.QueueUserWorkItem(_ =>

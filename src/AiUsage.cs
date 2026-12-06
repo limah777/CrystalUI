@@ -46,6 +46,17 @@ namespace CrystalUI
             Raise();
         }
 
+        // CRYSTALUI_DEMO=chips: a sample reading, no sign-in, nothing fetched
+        public static void Demo(double used, DateTime reset)
+        {
+            if (Provider == null) Provider = "claude";
+            State = AiState.Ready;
+            Session = used;
+            SessionReset = reset;
+            Week = 18;
+            Raise();
+        }
+
         public static void SignIn()
         {
             if (Provider == null) return;
